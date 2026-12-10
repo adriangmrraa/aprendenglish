@@ -381,7 +381,7 @@ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
 .quiz-stage>.quiz-side summary{margin-bottom:0}
 .assist-attempts{font-size:.74rem;color:#ffdcbf;font-weight:750}
 .assisted-label{color:#ffe1a2!important;font-size:.84rem;font-weight:760}
-@media(orientation:landscape) and (min-width:620px) and (max-height:600px){
+@media(orientation:landscape) and (min-width:620px) and (max-height:600px), (orientation:landscape) and (min-width:1050px){
  body:has(> #screen)>#screen{
    padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))
  }
@@ -389,6 +389,7 @@ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
   grid-template-columns:minmax(120px,.6fr) minmax(290px,2.3fr) minmax(108px,.59fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 9px;
   grid-template-areas:"scenic progress gloss" "scenic content gloss" "tools content gloss"
  }
+ #screen[data-view="quiz"] .quiz-stage .env{min-height:0;height:100%;margin:0;align-items:end}
  .quiz-stage>.quiz-nav{display:grid;padding:0;gap:4px}
  .quiz-stage>.quiz-nav button{width:100%;padding:4px 5px;min-height:40px;font-size:.73rem}
  .quiz-stage>.quiz-side{max-height:100%;border-left:1px solid #4c4356;padding-left:8px;align-self:stretch}
