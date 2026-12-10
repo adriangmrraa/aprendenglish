@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 
 export function GameShell() {
   const [loaded, setLoaded] = useState(false);
-  const rev = "?v=20261210-game-first";
+  const [bankA, setBankA] = useState(false), [bankB, setBankB] = useState(false);
+  const rev = "?v=20261210-sixty-cases";
   useEffect(() => {
     const frame = document.getElementById("lapacho-frame");
     let tick = 0;
@@ -51,7 +52,9 @@ export function GameShell() {
     <div id="toast" role="status" aria-live="polite"></div>
     <Script src={"/motion.js"+rev} strategy="afterInteractive" />
     <Script src={"/data.js"+rev} strategy="afterInteractive" onReady={()=>setLoaded(true)} />
-    {loaded ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
+    {loaded ? <Script src={"/labs-a.js"+rev} strategy="afterInteractive" onReady={()=>setBankA(true)} /> : null}
+    {loaded ? <Script src={"/labs-b.js"+rev} strategy="afterInteractive" onReady={()=>setBankB(true)} /> : null}
+    {loaded && bankA && bankB ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
     {loaded ? <Script src={"/share-card.js"+rev} strategy="afterInteractive" /> : null}
   </div>;
 }
