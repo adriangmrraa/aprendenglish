@@ -70,7 +70,73 @@ function placeSource(p){return 'https://commons.wikimedia.org/wiki/File:'+encode
 function placeLink(i){return B(L('Ver el lugar real','See the real place'),'data-place="'+i+'"','micro')}
 function sceneBanner(i){const p=places[i];return '<section class="env" style="--mission-render:url('+missionImage(p)+')"><img src="'+shot(p)+'" alt="" width="928" height="580" decoding="async"><div class="env-copy">'+badge(p.area[side()])+'<h3>'+p.title+'</h3><p>'+p.story[side()]+'</p>'+placeLink(i)+'</div></section>'}
 function fieldGuide(){return '<section>'+badge(L('Pasaporte formoseño','Formosa field guide'))+'<h2>'+L('Los lugares detrás del juego','The places behind the game')+'</h2><p class="muted">'+L('Los escenarios del juego se armaron en Blender a partir de fotos, con encuadre, color y profundidad 2,5D. Las fotos documentales originales se pueden ver por separado.','The game scenes were built in Blender from photographs with reframing, color, and 2.5D depth. View the original documentary photos separately.')+'</p><div class="grid place-grid">'+places.map((p,i)=>'<article class="card"><img src="'+shot(p)+'" alt="" width="928" height="580" loading="lazy" decoding="async"><div class="card-inner">'+badge(p.area[side()])+'<h3>'+p.title+'</h3>'+placeLink(i)+'</div></article>').join('')+'</div><div class="panel"><h2>'+L('Postales de la comunidad','Community postcards')+'</h2><p>'+L('Archivos compartidos por la comunidad, mostrados tal como llegaron.','Community submissions, shown as received.')+'</p><div class="postcards">'+communityPhotos.map((c,i)=>B(safe(c[side()]),'data-community="'+i+'"','micro')).join('')+'</div></div></section>'}
-function openPhoto(i,user=false){const p=places[i],c=communityPhotos[i];if(user&&!c||!user&&!p)return;
+const placeViewer=$('#place-viewer');
+let dossierIndex=0,dossierPhoto=0,placeOpener=null,placeTouch=null;
+function verifiedPlaceUrl(v){return typeof v==='string'&&(/^https:\/\//.test(v)||/^\/(?!\/)[\w/-]+\.[\w]+$/.test(v))?v:''}
+function placeExtra(i){return (i<3?(typeof extraPlaceA==='undefined'?{}:extraPlaceA):(typeof extraPlaceB==='undefined'?{}:extraPlaceB))[i]||{facts:[],sources:[],photos:[]}}
+function dossierPhotos(i){
+ const p=places[i],original={src:'/formosa-v2/'+p.photo,author:p.author,source:placeSource(p),license:'CC BY-SA '+p.cc,licenseUrl:license(p),caption:[p.title,p.title]};
+ return [original,...placeExtra(i).photos.filter(f=>verifiedPlaceUrl(f.src)&&verifiedPlaceUrl(f.source)&&verifiedPlaceUrl(f.licenseUrl)&&f.author)]
+}
+const dossierButton=(label,attr)=>'<button type="button" class="dossier-arrow" '+attr+'>'+label+'</button>';
+function paintPlace(){
+ const p=places[dossierIndex],extra=placeExtra(dossierIndex),photos=dossierPhotos(dossierIndex);
+ dossierPhoto=((dossierPhoto%photos.length)+photos.length)%photos.length;
+ const ph=photos[dossierPhoto],caption=ph.caption[side()];
+ const credit='<a href="'+safe(verifiedPlaceUrl(ph.source))+'" target="_blank" rel="noopener noreferrer">'+safe(ph.author)+' · '+L('Archivo original','Original file')+'</a> <span aria-hidden="true">·</span> <a href="'+safe(verifiedPlaceUrl(ph.licenseUrl))+'" target="_blank" rel="noopener noreferrer">'+safe(ph.license)+'</a>'+(ph.adapted?' <span class="place-adapted">· '+L('Redimensionada a WebP','Resized to WebP')+'</span>':'');
+ $('#place-dossier-title').textContent=p.title;
+ $('#place-viewer-close').setAttribute('aria-label',L('Cerrar ficha del lugar','Close place guide'));
+ $('#place-viewer-content').innerHTML=
+ '<div class="place-gallery" aria-label="'+L('Galería de fotos','Photo gallery')+'">'+
+ '<div class="place-photo-stage" data-place-photo-stage><img id="dossier-photo" src="'+safe(ph.src)+'" alt="'+safe(caption)+'" decoding="async" draggable="false" referrerpolicy="no-referrer">'+
+ (photos.length>1?dossierButton('←','data-dossier-step="-1" aria-label="'+L('Foto anterior','Previous photo')+'"')+dossierButton('→','data-dossier-step="1" aria-label="'+L('Foto siguiente','Next photo')+'"'):'')+'</div>'+
+ '<div id="place-photo-meta" class="place-photo-meta" aria-live="polite"><span class="place-photo-count">'+(dossierPhoto+1)+' / '+photos.length+'</span><div><strong>'+safe(caption)+'</strong><div class="place-credit">'+credit+'</div></div></div>'+
+ (photos.length>1?'<div class="place-thumbs">'+photos.map((f,n)=>'<button type="button" data-dossier-photo="'+n+'" aria-label="'+safe(L('Ver foto ','View photo ')+(n+1)+': '+f.caption[side()])+'"'+(n===dossierPhoto?' aria-current="true"':'')+'><img src="'+safe(f.src)+'" alt="" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer"></button>').join('')+'</div>':'')+'</div>'+
+ '<aside class="place-facts"><div class="place-area">'+safe(p.area[side()])+'</div><h3>'+L('Conocé el lugar','Get to know the place')+'</h3>'+
+ extra.facts.map(f=>'<p>'+safe(f[side()])+'</p>').join('')+
+ '<h3>'+L('El lugar en la misión','The place in the mission')+'</h3><p>'+safe(p.story[side()])+'</p>'+
+ (extra.sources.length?'<h3>'+L('Fuentes para seguir leyendo','Sources for further reading')+'</h3><ul class="place-sources">'+extra.sources.filter(f=>verifiedPlaceUrl(f.url)).map(f=>'<li><a href="'+safe(f.url)+'" target="_blank" rel="noopener noreferrer">'+safe(Array.isArray(f.label)?f.label[side()]:f.label)+'</a></li>').join('')+'</ul>':'')+'</aside>';
+ const image=$('#dossier-photo');
+ image?.addEventListener?.('error',()=>{
+   const src=image.getAttribute('src');if(src!==ph.src)return;
+   const holder=image.parentElement;if(holder&&!holder.querySelector('.place-photo-error')){
+     const notice=document.createElement('p');notice.className='place-photo-error';notice.textContent=L('La foto no pudo cargarse. Podés abrir el archivo original en el crédito.','The photo could not load. Open the original file from the credit.');
+     holder.append(notice)
+   }
+ },{once:true});
+}
+function openPlaceDossier(i){
+ if(!Number.isInteger(i)||!places[i]||!placeViewer)return;
+ placeOpener=document.activeElement;dossierIndex=i;dossierPhoto=0;paintPlace();
+ if(!placeViewer.open){if(placeViewer.showModal)placeViewer.showModal();else placeViewer.setAttribute('open','')}
+ const area=$('#place-viewer-content');if(area)area.scrollTop=0;
+ $('#place-viewer-close')?.focus({preventScroll:true});
+}
+function closePlaceDossier(){
+ if(!placeViewer?.open)return;
+ if(placeViewer.close)placeViewer.close();else placeViewer.removeAttribute('open');
+ placeOpener?.focus({preventScroll:true});placeOpener=null;placeTouch=null;
+}
+function moveDossier(i,selector){
+ if(!placeViewer?.open)return;
+ dossierPhoto=i;paintPlace();
+ if(selector)$(selector)?.focus({preventScroll:true});
+}
+placeViewer?.addEventListener?.('close',()=>{placeOpener?.focus({preventScroll:true});placeOpener=null;placeTouch=null});
+placeViewer?.addEventListener?.('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveDossier(dossierPhoto+(e.key==='ArrowRight'?1:-1),'#place-viewer-close')}
+});
+placeViewer?.addEventListener?.('pointerdown',e=>{
+ if(e.isPrimary!==false&&e.target.closest?.('[data-place-photo-stage]')&&!e.target.closest?.('button'))placeTouch={id:e.pointerId,x:e.clientX,y:e.clientY}
+},{passive:true});
+placeViewer?.addEventListener?.('pointercancel',e=>{if(placeTouch?.id===e.pointerId)placeTouch=null},{passive:true});
+placeViewer?.addEventListener?.('pointerup',e=>{
+ if(placeTouch?.id!==e.pointerId)return;
+ const dx=e.clientX-placeTouch.x,dy=e.clientY-placeTouch.y;placeTouch=null;
+ if(Math.abs(dx)>=38&&Math.abs(dx)>Math.abs(dy)*1.3)moveDossier(dossierPhoto+(dx<0?1:-1));
+},{passive:true});
+
+function openPhoto(i,user=false){if(!user){openPlaceDossier(i);return}const p=places[i],c=communityPhotos[i];if(user&&!c||!user&&!p)return;
  const title=user?c[side()]:p.title;
  const src='/formosa-v2/'+(user?c[2]:p.photo);
  $('#term-body').innerHTML=badge(user?L('Postal de la comunidad','Community postcard'):L('Foto del lugar real','Photo of the real place'))+'<h2 id="term-title">'+safe(title)+'</h2><img class="real-photo" alt="'+safe(title)+'" src="'+src+'" decoding="async">'+(user?'<p>'+L('Archivo presentado por la comunidad; sin modificación en el laboratorio.','Community-submitted file; unmodified by the lab.')+'</p>':'<p><a href="'+placeSource(p)+'" target="_blank" rel="noopener">'+safe(p.author)+' · Wikimedia Commons</a> · <a href="'+license(p)+'" target="_blank" rel="noopener">CC BY-SA '+p.cc+'</a></p>');
@@ -302,6 +368,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 if('showSolution'in d){showSolution();return}
 if('retrySolution'in d){solutionPreview=false;render();const focus={quiz:'[data-choose]',practical:'[data-lab-choice]',words:'[data-undo]',flow:'[data-undo]'};$(focus[page])?.focus({preventScroll:true});return}
 if(solutionPreview&&['check','choose','testLab','clearLab','add','drop','undo'].some(key=>key in d))return;
+if('dossierClose'in d){closePlaceDossier();return}
+if('dossierStep'in d){const x=Number(d.dossierStep);moveDossier(dossierPhoto+x,'[data-dossier-step="'+x+'"]');return}
+if('dossierPhoto'in d){const n=Number(d.dossierPhoto);if(Number.isInteger(n))moveDossier(n,'[data-dossier-photo="'+n+'"]');return}
 if('place'in d){openPhoto(+d.place);return}if('community'in d){openPhoto(+d.community,true);return}if(d.say){speak(d.say,'slow'in d);return}if('term'in d){openTerm(+d.term);return}if(d.view){missionSelector=false;hat=0;go(d.view);return}
 if('fullscreen'in d){fullscreenGame();return}
 if('missionOpen'in d){missionSelector=true;changeMission(recommendedMission(),0,'[data-mission-active]');return}

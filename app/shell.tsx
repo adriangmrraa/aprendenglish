@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 export function GameShell() {
   const [loaded, setLoaded] = useState(false);
   const [bankA, setBankA] = useState(false), [bankB, setBankB] = useState(false);
-  const rev = "?v=20261210-sixty-cases";
+  const [placesA, setPlacesA] = useState(false), [placesB, setPlacesB] = useState(false);
+  const rev = "?v=20261210-photo-dossiers";
   useEffect(() => {
     const frame = document.getElementById("lapacho-frame");
     let tick = 0;
@@ -49,12 +50,23 @@ export function GameShell() {
     </main>
     <nav id="nav" aria-label="Navegación"></nav>
     <dialog id="term" aria-labelledby="term-title"><div id="term-body"></div><button id="close-term" className="secondary" data-close>Cerrar</button></dialog>
+    <dialog id="place-viewer" className="place-viewer" aria-labelledby="place-dossier-title">
+      <div className="place-viewer-bar">
+        <div><span className="place-viewer-kicker">FORMOSA</span><h2 id="place-dossier-title"></h2></div>
+        <button id="place-viewer-close" type="button" data-dossier-close aria-label="Cerrar ficha del lugar">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="place-viewer-content"></div>
+    </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
     <Script src={"/motion.js"+rev} strategy="afterInteractive" />
     <Script src={"/data.js"+rev} strategy="afterInteractive" onReady={()=>setLoaded(true)} />
     {loaded ? <Script src={"/labs-a.js"+rev} strategy="afterInteractive" onReady={()=>setBankA(true)} /> : null}
     {loaded ? <Script src={"/labs-b.js"+rev} strategy="afterInteractive" onReady={()=>setBankB(true)} /> : null}
-    {loaded && bankA && bankB ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
+    {loaded ? <Script src={"/place-dossiers-a.js"+rev} strategy="afterInteractive" onReady={()=>setPlacesA(true)} /> : null}
+    {loaded ? <Script src={"/place-dossiers-b.js"+rev} strategy="afterInteractive" onReady={()=>setPlacesB(true)} /> : null}
+    {loaded && bankA && bankB && placesA && placesB ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
     {loaded ? <Script src={"/share-card.js"+rev} strategy="afterInteractive" /> : null}
   </div>;
 }
