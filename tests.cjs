@@ -1,7 +1,7 @@
 const vm=require('node:vm'), fs=require('node:fs'),assert=require('node:assert/strict');
 const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{innerHTML:'',textContent:'',focus(){},setAttribute(){},getAttribute(){return ""},showModal(){this.open=true},close(){this.open=false}});return cells.get(k)};
 const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
-for(const name of ['data.js','labs-a.js','labs-b.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
+for(const name of ['data.js','labs-a.js','labs-b.js','place-dossiers-a.js','place-dossiers-b.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
 assert.match(cell('#screen').innerHTML,/Ver misiones/);
 const mangoHome=cell('#screen').innerHTML;
 assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
@@ -22,7 +22,7 @@ console.log('OK: 24 questions, 10 phrase pairs, '+run('glossary.length')+' terms
 click({view:'places'});assert.match(cell('#screen').innerHTML,/The places behind the game/);
 assert.equal(run('places.length'),6);assert(run('places.every(p=>p.story.length===2&&p.source&&p.author&&p.area.length===2)'));
 for(const f of run('places.flatMap(p=>[p.art,p.photo]).concat(communityPhotos.map(p=>p[2]))'))assert(fs.statSync('public/formosa-v2/'+f).size>0);
-click({place:'0'});assert.match(cell('#term-body').innerHTML,/CeElizabethMA/);assert.match(cell('#term-body').innerHTML,/CC BY-SA 4.0/);click({close:''});
+click({place:'0'});assert.match(cell('#place-viewer-content').innerHTML,/CeElizabethMA/);assert.match(cell('#place-viewer-content').innerHTML,/CC BY-SA 4.0/);click({dossierClose:''});
 click({community:'3'});assert.match(cell('#term-body').innerHTML,/cruz-aporte.jpg/);click({close:''});
 click({quiz:'5'});assert.match(cell('#screen').innerHTML,/Plaza San Martín/);
 console.log('OK: six scenes, real photo files and credits, intact postcards, mission hooks, bilingual field guide.');
@@ -329,3 +329,17 @@ click({view:'home'});assert.match(cell('#screen').innerHTML,/mission-preview/);
  assert.equal(run('practicalSolved(0)'),labsInitially+1);
  console.log('OK: 60 bilingual operational cases with unique viable policies, route progress, isolated attempts, resume, 15 XP once and zero XP on assisted completion.');
 }
+
+for(let i=0;i<6;i++){
+ assert(run('dossierPhotos('+i+').length')>=3);
+ assert(run('placeExtra('+i+').facts.length')>=3);
+ assert(run('placeExtra('+i+').sources.length')>=1);
+ click({place:String(i)});assert.equal(cell('#place-viewer').open,true);
+ const first=cell('#place-viewer-content').innerHTML;
+ assert.match(first,/place-credit/);assert.match(first,/place-facts/);
+ click({dossierStep:'1'});assert.notEqual(cell('#place-viewer-content').innerHTML,first);
+ assert.match(cell('#place-viewer-content').innerHTML,/Archivo original|Original file/);
+ click({dossierPhoto:'0'});assert.equal(cell('#place-viewer-content').innerHTML,first);
+ click({dossierClose:''});assert.equal(cell('#place-viewer').open,false);
+}
+console.log('OK: six source-backed place dossiers with credited photo galleries, navigation, and close controls.');

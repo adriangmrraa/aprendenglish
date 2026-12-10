@@ -4,6 +4,7 @@ import { siteUrl } from "../lib/site";
 import "./globals.css";
 import "./share-card.css";
 import "./fieldbook.css";
+import "./place-viewer.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
