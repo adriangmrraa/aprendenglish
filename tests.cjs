@@ -206,3 +206,18 @@ console.log('OK: solution preview and explained dialog in both phrase directions
  assert.equal(run('won'),true);assert.match(cell('#screen').innerHTML,/Ya resolviste esta frase/);
  console.log('OK: unfinished missions resume, filled missions show results, checks stay passed, and replay remains explicit with no duplicate XP.');
 }
+{
+ const w=5;click({replayQuiz:String(w)});
+ assert.match(cell('#screen').innerHTML,/quiz-progress/);
+ assert.match(cell('#screen').innerHTML,/quiz-options/);
+ assert.match(cell('#screen').innerHTML,/quiz-gloss/);
+ const correct=run('currentQuiz()[3]');
+ click({choose:String((correct+1)%3)});
+ assert.match(cell('#screen').innerHTML,/quiz-try.*data-show-solution/);
+ click({choose:String(correct)});
+ const markup=cell('#screen').innerHTML;
+ assert.match(markup,/quiz-outcome.*quiz-confirmed-answer.*quiz-why.*data-next/);
+ assert.doesNotMatch(markup,/quiz-options/);
+ assert.doesNotMatch(markup,/class="explain"/);
+ console.log('OK: feedback replaces choices, fronts the next action, and preserves solution after errors.');
+}
