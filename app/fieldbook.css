@@ -407,3 +407,9 @@ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
  #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance]){grid-column:3;grid-row:9;display:grid;gap:5px}
  #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance])>button{font-size:.8rem;min-height:42px;padding:5px}
 }
+body:has(> #screen)>#term[open]{
+ position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%);
+ display:flex;flex-direction:column;max-height:min(620px,calc(100dvh - 34px));overflow:hidden
+}
+body:has(> #screen)>#term[open]>#term-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+body:has(> #screen)>#term[open]>#close-term{flex:0 0 auto;min-height:44px;margin-top:9px;align-self:end}
