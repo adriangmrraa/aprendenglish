@@ -271,3 +271,6 @@ assert.equal(JSON.parse(fs.readFileSync("public/formosa-realism/credits.json")).
 for(const p of run('places.map(x=>x.art)'))assert(fs.statSync('public/formosa-realism/'+p).size>10000);
 assert.match(run('home()'),/home-atlas.*<summary>/);
 assert.match(fs.readFileSync('app/fieldbook.css','utf8'),/height:100dvh/);
+assert.match(cell('#nav').innerHTML,/data-view="home"[^>]*>.*<svg[^>]*>.*Inicio|data-view="home"[^>]*>.*<svg[^>]*>.*Home/);
+click({quiz:'2'});assert.match(cell('#screen').innerHTML,/← Volver al inicio|← Back home/);
+click({view:'home'});assert.match(cell('#screen').innerHTML,/home-atlas/);
