@@ -101,6 +101,16 @@ const revealAndClose=(explanation)=>{
  click({showSolution:''});assert.equal(cell('#term').open,true);
  assert.match(cell('#term-body').innerHTML,/Solución explicada|Solution explained/);
  assert.match(cell('#term-body').innerHTML,explanation);
+ if(run("page==='words'")){
+  const markup=cell('#term-body').innerHTML;
+  const [english,spanish]=run('phrases[hat]');
+  const safeEnglish=run('safe(phrases[hat][0])'),safeSpanish=run('safe(phrases[hat][1])');
+  assert.notEqual(english,spanish);
+  assert(markup.includes('<dd lang="en">'+safeEnglish+'</dd>'));
+  assert(markup.includes('<dd lang="es">'+safeSpanish+'</dd>'));
+  assert.match(markup,/phrase-solution-pair.*(?:Inglés|English).*lang="en".*(?:Español|Spanish).*lang="es".*(?:Explicación|Explanation).*(?:Otro ejemplo|Another example)/);
+ }
+
  assert.equal(noRewardExpected(),beforeReveal);
  click({close:''});assert.equal(cell('#term').open,false);
  assert.match(cell('#screen').innerHTML,/data-retry-solution/);
