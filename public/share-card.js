@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   if (window.LapachoAchievement) return;
-  const STORE='lapacho-achievement-v1', GAME='lapacho-lab-v1', QUIZ_TOTAL=24;
+  const STORE='lapacho-achievement-v1', GAME='lapacho-lab-v1';
+  const puzzleTotals=()=>window.LapachoPuzzleTotals??{quiz:100,phrases:60,flows:15};
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
   const written=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
   const keyOf=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -11,7 +12,7 @@
   const clean=(n,max)=>String(n??'').replace(/[\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,max);
   let ledger=read(STORE,{high:null,dates:{}}), initial=read(GAME,{}), dialog, session, logo, foxArt, shore, epicWide, epicTall, design=read('lapacho-card-style','costanera'), renderToken=0, cachedBlob=null, pinned=null;
   const count=s=>num(Math.max(num(s.good),size(s.answered))+size(s.phrased)+size(s.flow));
-  const totals=(s)=>({solved:num(size(s.answered),QUIZ_TOTAL),total:QUIZ_TOTAL,phrases:num(size(s.phrased),20),flows:num(size(s.flow),2)});
+  const totals=(s)=>{const max=puzzleTotals();return {solved:num(size(s.answered),max.quiz),total:max.quiz,phrases:num(size(s.phrased),max.phrases),phraseTotal:max.phrases,flows:num(size(s.flow),max.flows),flowTotal:max.flows}};
   const alpha=()=>initial.lang!=='es';
   const lang=(es,en)=>alpha()?es:en;
   function observe(progress, now=new Date()){
@@ -105,10 +106,10 @@
     ctx.strokeStyle='#dfd2c4';ctx.beginPath();ctx.moveTo(tx,cy);ctx.lineTo(tx+max,cy);ctx.stroke();
     const pending=lang('Pendiente','Pending'), score=(z)=>z?z.correct+' / '+z.total:pending;
     const labels=m?[lang('TÉCNICA · PRIMER INTENTO','TECH · FIRST TRY'),(m.languageName||lang('IDIOMA','LANGUAGE')).toUpperCase(),lang('MISIONES COMPLETADAS','MISSIONS COMPLETED')]:[lang('RETOS TÉCNICOS','TECH CHALLENGES'),lang('FRASES ARMADAS','PHRASES BUILT'),lang('FLUJOS COMPLETADOS','WORKFLOWS COMPLETED')];
-    const values=m?[score(T),score(Lg),score(C)]:[d.solved+' / '+d.total,d.phrases+' / 20',d.flows+' / 2'];
+    const values=m?[score(T),score(Lg),score(C)]:[d.solved+' / '+d.total,d.phrases+' / '+(d.phraseTotal??puzzleTotals().phrases),d.flows+' / '+(d.flowTotal??puzzleTotals().flows)];
     for(let i=0;i<3;i++){
       line(ctx,labels[i],tx+i*col,cy+(v?43:29),v?21:13,soft,870,col-8);
-      const value=values[i];const base=i===0?(m?T:{correct:d.solved,total:d.total}):i===1?(m?Lg:{correct:d.phrases,total:20}):null;
+      const value=values[i];const base=i===0?(m?T:{correct:d.solved,total:d.total}):i===1?(m?Lg:{correct:d.phrases,total:d.phraseTotal??puzzleTotals().phrases}):null;
       const pct=base&&base.total?Math.round(base.correct/base.total*100)+'%':null;
       line(ctx,pct||value,tx+i*col,cy+(v?103:66),v?50:32,i===1?'#97275e':dark,950,col-8);
       if(pct)line(ctx,value,tx+i*col,cy+(v?140:88),v?21:14,soft,700,col-8);
@@ -144,11 +145,11 @@
     const lx=v?ix:ix+split,gy=by+(v?499:57),cs=v?48:17,gap=v?8:4;
     const score=(z)=>z?z.correct+' / '+z.total:lang('Pendiente','Pending');
     let labels=m?[lang('Técnica · primer intento','Tech · first try'),m.languageName||lang('Idioma','Language'),lang('Misiones completadas','Missions completed')]:[lang('Retos técnicos','Tech challenges'),lang('Frases','Phrases'),lang('Flujos','Workflows')];
-    let nums=m?[score(m.technical),score(m.language),score(m.campaign)]:[d.solved+' / '+d.total,d.phrases+' / 20',d.flows+' / 2'];
+    let nums=m?[score(m.technical),score(m.language),score(m.campaign)]:[d.solved+' / '+d.total,d.phrases+' / '+(d.phraseTotal??puzzleTotals().phrases),d.flows+' / '+(d.flowTotal??puzzleTotals().flows)];
     const col=panelW/3;
     for(let i=0;i<3;i++){
       line(ctx,labels[i],ix+i*col,by+(v?224:123),v?22:14,'#f2cedc',800,col-9);
-      const base=i===0?(m?m.technical:{correct:d.solved,total:d.total}):i===1?(m?m.language:{correct:d.phrases,total:20}):null;
+      const base=i===0?(m?m.technical:{correct:d.solved,total:d.total}):i===1?(m?m.language:{correct:d.phrases,total:d.phraseTotal??puzzleTotals().phrases}):null;
       const pct=base?.total?Math.round(base.correct/base.total*100)+'%':null;
       line(ctx,pct||nums[i],ix+i*col,by+(v?292:170),v?49:30,i===1?'#ff78c7':gold,950,col-9);
       if(pct)line(ctx,nums[i],ix+i*col,by+(v?337:195),v?22:14,'#f2cedc',720,col-9);

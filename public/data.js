@@ -143,7 +143,15 @@ const communityPhotos=[
 ['Cruz del Norte','Cruz del Norte','cruz-aporte.jpg']
 ];
 
-const missionPhrases=[[0,7],[2,9],[5,7],[1,8],[4,5],[3,6]];
+// Keep the first two phrases in each mission in place; the longer route adds relevant transfer practice.
+const missionPhrases=[
+ [0,7,10,11,12,13,15,16,17,19,21,25,26,28,29],
+ [2,9,0,1,8,13,14,15,16,18,19,22,23,24,27],
+ [5,7,2,4,10,11,12,16,17,18,19,20,21,25,26,27,28,29,14,15],
+ [1,8,2,4,5,13,14,15,19,22,23,24,26,27,29],
+ [4,5,6,8,9,13,15,18,20,21,23,24,25,26,27],
+ [3,6,0,9,10,11,12,13,14,15,17,19,20,22,23,24,26,27,28,29]
+];
 const roleLab=[
 ['01','Descubrimiento y diseño','Discovery and design',
  'Levantá objetivo, canal, actor, volumen, documentación (PDF, web, catálogo, llamada), fuente de cada dato y qué no puede resolver el agente. Trazá las intenciones, los casos de derivación y las brechas de integración. Entregable: mapa de alcance con dueño, preguntas abiertas y criterios de aceptación.',

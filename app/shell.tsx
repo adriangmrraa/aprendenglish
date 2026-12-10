@@ -6,7 +6,9 @@ export function GameShell() {
   const [loaded, setLoaded] = useState(false);
   const [bankA, setBankA] = useState(false), [bankB, setBankB] = useState(false);
   const [placesA, setPlacesA] = useState(false), [placesB, setPlacesB] = useState(false);
-  const rev = "?v=20261210-photo-dossiers";
+  const [quizA, setQuizA] = useState(false), [quizB, setQuizB] = useState(false);
+  const [phrases, setPhrases] = useState(false), [flows, setFlows] = useState(false);
+  const rev = "?v=20261210-expanded-puzzles";
   useEffect(() => {
     const frame = document.getElementById("lapacho-frame");
     let tick = 0;
@@ -66,7 +68,11 @@ export function GameShell() {
     {loaded ? <Script src={"/labs-b.js"+rev} strategy="afterInteractive" onReady={()=>setBankB(true)} /> : null}
     {loaded ? <Script src={"/place-dossiers-a.js"+rev} strategy="afterInteractive" onReady={()=>setPlacesA(true)} /> : null}
     {loaded ? <Script src={"/place-dossiers-b.js"+rev} strategy="afterInteractive" onReady={()=>setPlacesB(true)} /> : null}
-    {loaded && bankA && bankB && placesA && placesB ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
+    {loaded ? <Script src={"/quiz-more-a.js"+rev} strategy="afterInteractive" onReady={()=>setQuizA(true)} /> : null}
+    {loaded ? <Script src={"/quiz-more-b.js"+rev} strategy="afterInteractive" onReady={()=>setQuizB(true)} /> : null}
+    {loaded ? <Script src={"/phrases-more.js"+rev} strategy="afterInteractive" onReady={()=>setPhrases(true)} /> : null}
+    {loaded ? <Script src={"/flows-more.js"+rev} strategy="afterInteractive" onReady={()=>setFlows(true)} /> : null}
+    {loaded && bankA && bankB && placesA && placesB && quizA && quizB && phrases && flows ? <Script src={"/app.js"+rev} strategy="afterInteractive" /> : null}
     {loaded ? <Script src={"/share-card.js"+rev} strategy="afterInteractive" /> : null}
   </div>;
 }

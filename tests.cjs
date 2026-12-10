@@ -1,7 +1,7 @@
 const vm=require('node:vm'), fs=require('node:fs'),assert=require('node:assert/strict');
 const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{innerHTML:'',textContent:'',focus(){},setAttribute(){},getAttribute(){return ""},showModal(){this.open=true},close(){this.open=false}});return cells.get(k)};
 const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
-for(const name of ['data.js','labs-a.js','labs-b.js','place-dossiers-a.js','place-dossiers-b.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
+for(const name of ['data.js','labs-a.js','labs-b.js','place-dossiers-a.js','place-dossiers-b.js','quiz-more-a.js','quiz-more-b.js','phrases-more.js','flows-more.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
 assert.match(cell('#screen').innerHTML,/Ver misiones/);
 const mangoHome=cell('#screen').innerHTML;
 assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
@@ -10,7 +10,12 @@ run("s.lang='es';render()");
 assert.match(cell('#screen').innerHTML,/A Formosa game by Zerojsx/);
 run("s.lang='en';render()");
 
-assert.equal(run('quiz.flat().length'),24);assert.equal(run('phrases.length'),10);assert.equal(run('new Set(glossary.map(g=>g[0])).size'),run('glossary.length'));assert(run('quiz.flat().every(q=>q[2].length===3&&q[3]>=0&&q[3]<3&&q[6].every(t=>glossary.some(g=>g[0]===t)))'));
+assert.deepEqual(Array.from(run('quiz.map(q=>q.length)')),[15,15,20,15,15,20]);
+assert.equal(run('quiz.flat().length'),100);assert.equal(run('phrases.length'),30);assert.equal(run('flows.length'),15);
+assert(run('quiz.every(q=>new Set(q.map(x=>x[0])).size===q.length&&q.every(x=>x[0]&&x[1]&&x[4]&&x[5]&&new Set(x[2].map(o=>o[0])).size===3&&new Set(x[2].map(o=>o[1])).size===3))'));
+assert.deepEqual(Array.from(run('missionPhrases.map(p=>p.length)')),[15,15,20,15,15,20]);
+assert(run('missionPhrases.every(p=>new Set(p).size===p.length&&p.every(i=>phrases[i]))'));
+assert.equal(run('new Set(glossary.map(g=>g[0])).size'),run('glossary.length'));assert(run('quiz.flat().every(q=>q[2].length===3&&q[3]>=0&&q[3]<3&&q[6].every(t=>glossary.some(g=>g[0]===t)))'));
 const click=(dataset,id='')=>events.click({target:{closest:()=>({dataset,id,focus(){}})}});
 click({quiz:'0'});click({choose:'2'});assert.match(cell('#screen').innerHTML,/Probá otra vez/);assert.equal(run('xp()'),0);click({choose:'0'});assert.equal(run('xp()'),20);click({next:''});assert.equal(run('step'),1);
 click({view:'words'});[0,1,2,3,4].forEach(i=>click({add:String(i)}));click({check:''});assert.equal(run('xp()'),35);assert.match(cell('#screen').innerHTML,/tu-DÉI/);
@@ -18,7 +23,7 @@ click({},'switch');assert.match(cell('#screen').innerHTML,/Say it in Spanish/);[
 click({view:'flow'});[4,3,2,1,0].forEach(i=>click({add:String(i)}));click({check:''});assert.match(cell('#screen').innerHTML,/Check the order/);run('setup();render()');[0,1,2,3,4].forEach(i=>click({add:String(i)}));click({check:''});assert.equal(run('xp()'),75);
 click({view:'dict'});events.input({target:{id:'search',value:'today'}});assert.match(cell('#results').innerHTML,/Hoy/);click({term:'0'});assert.match(cell('#term-body').innerHTML,/oy/);click({close:''});assert(!cell('#term').open);
 click({view:'boss'});events.input({target:{id:'notes',value:'<test>'}});assert.equal(JSON.parse(stored['lapacho-lab-v1']).notes[0],'<test>');run('render()');assert.match(cell('#screen').innerHTML,/&lt;test&gt;/);
-console.log('OK: 24 questions, 10 phrase pairs, '+run('glossary.length')+' terms; scoring, both routes, native event flow, glossary, saved notes and safe render.');
+console.log('OK: 100 questions, 30 phrase pairs, 15 operation puzzles, '+run('glossary.length')+' terms; scoring, both routes, native event flow, glossary, saved notes and safe render.');
 click({view:'places'});assert.match(cell('#screen').innerHTML,/The places behind the game/);
 assert.equal(run('places.length'),6);assert(run('places.every(p=>p.story.length===2&&p.source&&p.author&&p.area.length===2)'));
 for(const f of run('places.flatMap(p=>[p.art,p.photo]).concat(communityPhotos.map(p=>p[2]))'))assert(fs.statSync('public/formosa-v2/'+f).size>0);
@@ -209,7 +214,12 @@ console.log('OK: solution preview and explained dialog in both phrase directions
  assert.equal(run('step'),4);
  click({view:'home'});click({quiz:'4'});
  assert.equal(run('step'),4);
+ assert.match(cell('#screen').innerHTML,/5 \/ 15/);
+ assert.equal(run("s.answered['4-0']"),1);
+ run("for(let n=4;n<quiz[4].length;n++)s.answered['4-'+n]=1;persist()");
+ click({view:'home'});click({quiz:'4'});
  assert.match(cell('#screen').innerHTML,/Misión recorrida/);
+ assert.match(cell('#screen').innerHTML,/Continuar con idiomas/);
  const completedXp=run('xp()');
  click({replayQuiz:'4'});
  assert.equal(run('step'),0);
@@ -217,7 +227,7 @@ console.log('OK: solution preview and explained dialog in both phrase directions
  assert.equal(run('step'),1);
  assert.equal(run('xp()'),completedXp);
  click({view:'home'});click({quiz:'4'});
- assert.equal(run('step'),4);
+ assert.equal(run('step'),run('quiz[4].length'));
  assert(run('xp()')>=xpBefore);
  // Purposeful review still opens its requested solved question.
  click({reviewQuiz:'4-0'});
@@ -353,3 +363,32 @@ for(let i=0;i<6;i++){
  click({dossierClose:''});assert.equal(cell('#place-viewer').open,false);
 }
 console.log('OK: six source-backed place dossiers with credited photo galleries, navigation, and close controls.');
+{
+ // Validate that new fill-the-gap puzzles keep their draft and reward rules in both directions.
+ for(const lang of ['en','es']){
+  run("s.lang='"+lang+"';page='words';sequenceScope='general';openSequence(12,{practice:true});render()");
+  assert(run('Boolean(activeGap())'));
+  assert.match(cell('#screen').innerHTML,/gap-sentence.*gap-slot.*gap-choices/);
+  const beforeXp=run('xp()');
+  click({gapPick:'1'});
+  run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+  assert.equal(run('gapPick'),1);
+  for(let r=0;r<3;r++)click({check:''});
+  assert.match(cell('#screen').innerHTML,/data-show-solution/);
+  click({showSolution:''});assert.match(cell('#term-body').innerHTML,/dd lang="en".+dd lang="es"/);
+  assert.equal(run('xp()'),beforeXp);
+  click({close:''});
+  click({repeatSequence:''});
+  click({gapPick:'0'});click({check:''});
+  assert.equal(run('xp()'),beforeXp+15);
+  assert.equal(run('won'),true);
+ }
+ assert.deepEqual(Array.from(run("nextPieceOrder([3,2],1,'board',2)")),[3,1,2]);
+ assert.deepEqual(Array.from(run("nextPieceOrder([3,1,2],2,'board',3)")),[2,3,1]);
+ assert.deepEqual(Array.from(run("nextPieceOrder([3,1,2],2,'bank',null)")),[3,1]);
+ assert.deepEqual(Array.from(run("nextPieceOrder([3,1,2],2,'',null)")),[3,1,2]);
+ assert(run("flowsMore.every(f=>f.title.length===2&&f.reasons.length>=2&&f.steps.length>=4)"));
+ run("page='flow';openSequence(14,{practice:true});render()");
+ assert.match(cell('#screen').innerHTML,/15 \/ 15/);
+ console.log('OK: bilingual gap help, persisted selections, XP rules, drag placement/reordering and final operation puzzle.');
+}

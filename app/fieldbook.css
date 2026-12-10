@@ -598,3 +598,21 @@ html:has(.game-frame){max-width:100%;overflow:hidden;overscroll-behavior:none}
  .phrase-solution-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
  .phrase-solution-note + .phrase-solution-note{padding-top:6px}
 }
+
+/* Puzzle gestures are limited to the pieces; all controls still work by keyboard or tap. */
+#screen :is(.bank [data-add],.puzzle-board [data-drop]):not(:disabled){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#screen .word.is-dragging{opacity:.36;cursor:grabbing}
+.puzzle-drag-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-55%);color:#1b1020;background:#ffbae1;border:1px solid #fff2f8;border-radius:10px;padding:8px 12px;font-size:.83rem;font-weight:800;box-shadow:0 8px 28px #130c1cc4;white-space:nowrap}
+#screen .puzzle-drop-target{outline:2px solid #f8baed;outline-offset:1px;background-color:#35223b99}
+#screen .puzzle-board:has([data-drop]){align-content:start}
+.gap-sentence{margin:7px 0;background:#2e203b;padding:10px 14px;border-radius:13px;font-size:clamp(.95rem,3.8vw,1.2rem);line-height:1.45;font-weight:720}
+.gap-slot{display:inline-block;min-width:2.1em;text-align:center;color:#ffd58b;border-bottom:2px solid #ffd58b;font-weight:850}
+.gap-choices{display:flex;gap:7px;flex-wrap:wrap;margin-block:8px}
+.gap-choices button[aria-pressed="true"]{background:#ffbde6;color:#25162b;outline:2px solid #ffddf1;outline-offset:1px}
+.mission-language-route{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;padding-block:8px}
+.mission-language-route summary{cursor:pointer;padding:8px 6px;color:#ece1f3;font-weight:700}
+.mission-language-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+@media (orientation:landscape) and (min-width:620px){
+ .gap-sentence{margin-block:4px;padding:6px 10px}
+ .gap-choices{margin-block:3px}
+}

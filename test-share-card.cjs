@@ -20,7 +20,7 @@ mod.observe({activity:{'2026-12-10':9,'2026-12-09':3},answered:{q0:1,q1:1}},when
 assert.equal(mod.days(when).find(x=>x.key==='2026-12-10').value,9,'Use host activity when supplied');
 assert.equal(mod.days(when).length,84);
 assert.equal(mod.totals({answered:{a:1,b:1,c:1}}).solved,3);
-assert.equal(mod.totals({answered:{a:1,b:1,c:1}}).total,24);
+assert.equal(mod.totals({answered:{a:1,b:1,c:1}}).total,100);
 assert.equal(mod.level(null),null);assert.equal(mod.level(0),0);assert.equal(mod.level(7),4);
 const text=[];
 const graphics=new Proxy({
@@ -29,9 +29,9 @@ const graphics=new Proxy({
   measureText(t){return {width:t.length*(Number((String(this.font).match(/(\d+)px/)||[])[1])||20)*.53}},
 },{get(target,k){return target[k]??(()=>{})}});
 const canvas={ownerDocument:{},setAttribute(){},getContext(){return graphics}};
-const input={name:'Adrián prueba',login:'adrian-test',verified:false,solved:3,total:24,phrases:2,flows:1,activity:mod.days(when),active:2};
+const input={name:'Adrián prueba',login:'adrian-test',verified:false,solved:3,total:100,phrases:2,phraseTotal:60,flows:1,flowTotal:15,activity:mod.days(when),active:2};
 mod.draw(canvas,{...input,orientation:'horizontal'});assert.equal(canvas.width,1280);assert.equal(canvas.height,720);
-assert(text.some(t=>t[0].includes('usuario indicado')));assert(text.some(t=>t[0]==='3 / 24'));
+assert(text.some(t=>t[0].includes('usuario indicado')));assert(text.some(t=>t[0]==='3 / 100'));assert(text.some(t=>t[0]==='2 / 60'));assert(text.some(t=>t[0]==='1 / 15'));
 assert(text.every(t=>t[1]>=0&&t[2]>=0&&t[1]<1280&&t[2]<720));
 text.length=0;
 mod.draw(canvas,{...input,orientation:'vertical',verified:true});assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);
