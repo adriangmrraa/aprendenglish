@@ -17,6 +17,7 @@ export function GameShell() {
         <span className="mango-cta" aria-hidden="true">Jugar ↗</span>
       </a>
       <section className="hero"><div className="hero-copy"><div className="eyebrow">Laboratorio bilingüe · Formosa.dev</div><h1>Entrená como <span className="accent">agente.</span></h1><p>Misiones, flujos y práctica de inglés y español.</p></div><div className="hero-art" aria-hidden="true"><img src="/fox.webp" alt="" width={460} height={300}/></div></section>
+      <footer className="footer"><a href="/sobre-lapacho">Qué es Lapacho Lab</a></footer>
       <noscript>Activá JavaScript para jugar. Enable JavaScript to play.</noscript>
     </main>
     <nav id="nav" aria-label="Navegación"></nav>
