@@ -156,3 +156,53 @@ console.log('OK: solution preview and explained dialog in both phrase directions
   assert(!run("openPublicEntry()"));
   console.log('OK: public lesson links open the intended puzzle without changing earned scores.');
 }
+
+// The existing local answer ledger drives mission cursor across screens and sessions.
+{
+ const xpBefore=run('xp()');
+ run("for(let n=0;n<4;n++)delete s.answered['4-'+n]");
+ click({quiz:'4'});
+ assert.equal(run('step'),0);
+ click({choose:String(run('currentQuiz()[3]'))});
+ // Leave right after a correct answer, without touching Next.
+ click({view:'home'});
+ click({quiz:'4'});
+ assert.equal(run('step'),1);
+ assert.equal(run("s.answered['4-0']"),1);
+ click({choose:String(run('currentQuiz()[3]'))});
+ // A question solved early via review is never forced later.
+ run("s.answered['4-3']=1");
+ click({next:''});
+ assert.equal(run('step'),2);
+ click({view:'home'});
+ run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+ click({quiz:'4'});
+ assert.equal(run('step'),2);
+ click({choose:String(run('currentQuiz()[3]'))});click({next:''});
+ assert.equal(run('step'),4);
+ click({view:'home'});click({quiz:'4'});
+ assert.equal(run('step'),4);
+ assert.match(cell('#screen').innerHTML,/Misión recorrida/);
+ const completedXp=run('xp()');
+ click({replayQuiz:'4'});
+ assert.equal(run('step'),0);
+ click({choose:String(run('currentQuiz()[3]'))});click({next:''});
+ assert.equal(run('step'),1);
+ assert.equal(run('xp()'),completedXp);
+ click({view:'home'});click({quiz:'4'});
+ assert.equal(run('step'),4);
+ assert(run('xp()')>=xpBefore);
+ // Purposeful review still opens its requested solved question.
+ click({reviewQuiz:'4-0'});
+ assert.equal(run('step'),0);
+ // Returning to a passed lab displays the existing report without a new run.
+ click({practical:'4'});assert.match(cell('#screen').innerHTML,/Caso aprobado/);
+ const checkCount=run('practicalRecord(4).attempts');
+ click({view:'home'});click({quiz:'4'});click({practical:'4'});
+ assert.match(cell('#screen').innerHTML,/Caso aprobado/);
+ assert.equal(run('practicalRecord(4).attempts'),checkCount);
+ // A solved mission phrase remains complete in its chosen language.
+ run("s.phrased[s.lang+'-0']=1");click({missionPhrase:'0'});
+ assert.equal(run('won'),true);assert.match(cell('#screen').innerHTML,/Ya resolviste esta frase/);
+ console.log('OK: unfinished missions resume, filled missions show results, checks stay passed, and replay remains explicit with no duplicate XP.');
+}
