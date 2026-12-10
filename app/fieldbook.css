@@ -1,0 +1,106 @@
+/* Formosa fieldbook. Car Check inspired: grain, an edge-lit photograph, and
+   short staged entrances. One structural rule replaces nested surfaces. */
+:root {
+  --bg:#121117;--panel:#19171f;--panel2:#22202a;--line:#42404a;
+  --text:#faf6f2;--muted:#c8c2ce;--yellow:#f8dd56;--pink:#f594bf;
+  --shadow:#0b0a0e;--rail:#807987;--paper:#cac4ce;
+  --cut:cubic-bezier(.22,1,.36,1);
+}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.18;background:
+  repeating-linear-gradient(0deg,transparent 0 3px,#ffffff09 3px 4px),
+  radial-gradient(ellipse at 90% -10%,#5e4b603f,transparent 64%)}
+header{background:#14121bf5;border-bottom:1px solid var(--line)}
+main{position:relative;width:min(1140px,100%);padding-top:18px}
+.top{max-width:1140px}
+.brand{letter-spacing:-.045em}
+.brand small{letter-spacing:.15em}
+.switch{background:transparent;border-radius:4px}
+nav{background:#14121bf5;border-color:var(--line)}
+nav button{border-radius:3px;transition:color .18s,background .18s}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.mango-link{margin-bottom:0;border-width:1px 0 0;border-radius:0;background:none;padding-inline:0;min-height:48px}
+.mango-link:hover{background:#ffffff06}
+.mango-icon{border-radius:2px;background:none;color:var(--yellow)}
+.hero,.hero-world{min-height:clamp(430px,54vw,625px);display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;border-radius:0;box-shadow:none;border:0;border-block:1px solid #ffffff35;background:#26202a}
+.hero::before,.hero-world::before{inset:0;z-index:-2;opacity:1;mask-image:none;background:
+  linear-gradient(90deg,#110f17fa 0%,#110f17dd 25%,#120f1774 58%,#160e1610 100%),
+  linear-gradient(0deg,#120f17e8 0%,#120f1760 20%,transparent 57%),
+  url('/formosa-v2/01-costanera.webp') center 52%/cover;
+  animation:field-camera 840ms var(--cut) both}
+.hero::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .32s;
+  background:radial-gradient(ellipse 240px 155px at var(--fx,66%) var(--fy,44%),#ffe3ab28,#f594bf16 48%,transparent 100%);mix-blend-mode:screen}
+.hero.field-lit::after{opacity:1}
+.hero-copy{padding:clamp(25px,5.4vw,70px);padding-bottom:clamp(50px,7vw,92px);max-width:750px}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.74rem;letter-spacing:.13em;color:var(--paper)}
+.eyebrow::before{content:"";display:inline-block;width:7px;height:7px;background:var(--pink);margin-right:9px;vertical-align:1px;box-shadow:0 0 12px #f594bf55}
+.hero h1{font-weight:900;font-size:clamp(3.5rem,9.2vw,7.6rem);letter-spacing:-.093em;line-height:.89;margin:14px 0 21px}
+.hero h1 .accent{font-style:italic;letter-spacing:-.092em}
+.hero-copy p{font-size:1.04rem;color:#ece5ee;margin-bottom:22px}
+.hero .actions{gap:9px}
+.hero .hero-art{position:absolute;bottom:20px;right:24px;width:auto;text-align:right;display:grid;gap:4px;line-height:1.1;padding:9px 11px 9px 16px;border-right:2px solid var(--yellow);background:#141117a0;box-shadow:0 12px 32px #0004;color:#fff;pointer-events:none}
+.hero .hero-art::before,.hero .hero-art img{display:none}
+.field-coordinates small,.field-coordinates span{font:700 .65rem ui-monospace,monospace;letter-spacing:.1em;color:#f3e6c7}
+.field-coordinates b{font-size:.84rem;letter-spacing:.07em}
+.primary,.secondary,.micro{border-radius:3px;min-height:44px;box-shadow:none;transition:background .2s var(--cut),transform .2s var(--cut),border-color .2s}
+.primary{background:var(--yellow);color:#131016}
+.secondary,.micro{background:#18161ded;border-color:#625e68}
+.hero .secondary{background:#15121bc9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line);margin:0}
+.stat{border:0;border-radius:0;background:transparent;padding:16px clamp(8px,2.6vw,30px);display:flex;align-items:center;gap:12px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{font:700 clamp(1.1rem,2.4vw,1.85rem)/1 ui-monospace,monospace}
+.stat span{line-height:1.25}
+.headrow{margin:clamp(42px,7vw,87px) 0 14px}
+.headrow h2{font-size:clamp(2rem,5.4vw,4.1rem);line-height:.95;margin:11px 0 0;letter-spacing:-.07em}
+.scene-grid{display:block;border-bottom:1px solid var(--line)}
+.scene-grid .scene-card{width:100%;display:grid;grid-template-columns:clamp(120px,25%,290px) minmax(0,1fr);align-items:stretch;min-height:0;gap:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;color:var(--text);transition:background .24s var(--cut);overflow:visible}
+.scene-grid .scene-card:hover{transform:none;background:#211d28;border-color:var(--rail)}
+.scene-grid .scene-thumb{height:100%;min-height:133px;max-height:182px;aspect-ratio:auto;object-fit:cover;filter:saturate(.80) brightness(.85);transition:filter .27s var(--cut)}
+.scene-grid .scene-card:hover .scene-thumb{filter:saturate(1) brightness(1)}
+.scene-grid .card-inner{display:grid;grid-template-columns:minmax(0,1fr) 22px;min-height:0;gap:4px 12px;padding:14px clamp(11px,2.6vw,32px);align-content:center}
+.scene-grid .line,.scene-grid .place-name,.scene-grid .muted,.scene-grid h3,.scene-grid .bar{grid-column:1}
+.scene-grid .line{grid-row:1;justify-content:start}
+.scene-grid .line .glyph{display:none}
+.scene-grid .line .tag,.scene-grid .place-name{font:700 .66rem ui-monospace,monospace;letter-spacing:.08em}
+.scene-grid h3{font-size:clamp(1.16rem,3vw,2.11rem);line-height:1.08;letter-spacing:-.055em}
+.scene-grid .place-name{color:var(--yellow)}
+.scene-grid .muted{font-size:.9rem;line-height:1.34}
+.scene-grid .bar{margin:6px 0 0;max-width:330px;height:3px}
+.scene-grid .card-inner::after{content:"↗";grid-area:1 / 2 / span 5 / 3;align-self:center;font-size:1.15rem;color:var(--yellow);transition:translate .24s var(--cut)}
+.play{max-width:900px}
+.play>h2{font-size:clamp(1.9rem,5.4vw,3.65rem);line-height:1.01}
+main .panel{margin:20px 0;padding:20px 0;border:0;border-block:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.env{border:0;border-radius:0;border-block:1px solid var(--line);box-shadow:none;background:#1c1922}
+.opt{border:0;border-bottom:1px solid #6d6475;border-radius:0;background:#201d26;transition:background .2s,translate .2s}
+.opt b{border-radius:2px;background:#14111b}
+.opt:hover{background:#2b2534}
+.opt.ok{border-color:var(--mint)}
+.opt.bad{border-color:var(--danger)}
+.explain,.word,.words,.search,textarea,.lab select{border-radius:3px}
+.gloss{gap:0 14px}
+.gloss button{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);min-height:66px}
+.place-grid{gap:18px 14px}
+.place-grid .card,.place-grid .panel,.place-grid figure{border-radius:0;box-shadow:none;background:transparent}
+.lab-checks li,.lab-evidence li{box-shadow:none;border-radius:0}
+.footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+@keyframes field-camera{from{transform:scale(1.055)}to{transform:scale(1.001)}}
+@media(hover:hover) and (pointer:fine){.primary:hover,.secondary:hover,.micro:hover{transform:translateY(-2px)}.scene-grid .scene-card:hover .card-inner::after{translate:3px -3px}}
+@media(max-width:580px){
+  main{padding-inline:12px;padding-top:10px}
+  .hero,.hero-world{min-height:485px}
+  .hero::before,.hero-world::before{background:
+   linear-gradient(0deg,#141019fc 0%,#141019e8 27%,#1410193e 69%,#14101910 100%),
+   url('/formosa-v2/01-costanera.webp') 58% center/cover}
+  .hero-copy{padding:19px 15px 48px}
+  .hero h1{font-size:clamp(3.16rem,12vw,5rem)}
+  .hero .hero-art{bottom:auto;top:14px;right:12px}
+  .hero-copy p{font-size:.94rem;margin-bottom:14px}
+  .stat{display:grid;padding:13px 8px;gap:4px}
+  .scene-grid .scene-card{grid-template-columns:minmax(84px,27%) minmax(0,1fr)}
+  .scene-grid .scene-thumb{max-height:182px}
+  .scene-grid .card-inner{grid-template-columns:minmax(0,1fr) 11px;padding:10px 7px 10px 11px;gap:4px 7px}
+  .scene-grid .muted{font-size:.79rem}
+  .scene-grid .card-inner::after{font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.hero::after{display:none}}
