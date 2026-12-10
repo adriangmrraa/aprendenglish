@@ -127,3 +127,18 @@ const flows=[
 [['Recibir evento','Receive event'],['Validar y deduplicar','Verify and deduplicate'],['Consultar agenda','Check schedule'],['Guardar reserva','Save booking'],['Confirmar al usuario','Confirm to user']],
 [['Reproducir en pruebas','Reproduce in staging'],['Corregir y versionar','Fix and version'],['Ejecutar regresión','Run regression tests'],['Publicar y validar','Deploy and verify']]
 ];
+
+const places=[
+{title:'Costanera de Formosa',area:['CAPITAL · RIBERA','CAPITAL · RIVERFRONT'],art:'01-costanera.webp',photo:'costanera-foto.jpg',author:'CeElizabethMA',cc:'4.0',source:'Paisaje-Formosa-Argentina.jpg',story:['Arrancás junto al río. Cada embarque tiene un destino: elegí cuándo el agente decide, cuándo usa herramientas y cuándo pasa la posta.','Start by the river. Each shipment has a destination: choose when the agent decides, uses a tool, or hands off.']},
+{title:'Estación Formosa',area:['CAPITAL · ESTACIÓN','CAPITAL · STATION'],art:'02-estacion.webp',photo:'estacion-foto.jpg',author:'Santiago matamoro',cc:'4.0',source:'Estación_Formosa.jpg',story:['En la estación, dos equipos quieren salir al mismo tiempo. Coordiná tareas, contexto y permisos sin que se pisen.','At the station, two teams need to leave at once. Coordinate work, context, and permissions without conflicts.']},
+{title:'Puente Riacho Formosa',area:['FORMOSA · CONEXIÓN','FORMOSA · CONNECTION'],art:'03-riacho.webp',photo:'riacho-foto.jpg',author:'Tencho',cc:'3.0',source:'Puente_Riacho_Formosa.jpg',story:['Del otro lado del puente están la agenda, el CRM y el ERP. Hacé cruzar los datos sin duplicarlos ni perderlos.','The calendar, CRM, and ERP are across the bridge. Move data across without losing or duplicating it.']},
+{title:'Laguna Oca',area:['CAPITAL · RESERVA','CAPITAL · RESERVE'],art:'04-laguna-oca.webp',photo:'laguna-oca-foto.jpg',author:'Tencho',cc:'4.0',source:'Formosa_Laguna_Oca.jpg',story:['Antes de abrir la plataforma, hacé una pasada: entorno de pruebas, copia de seguridad y una forma de volver atrás.','Before opening the platform, make a final check: staging, a backup, and a rollback plan.']},
+{title:'Bañado La Estrella',area:['OESTE · LAS LOMITAS','WEST · LAS LOMITAS'],art:'05-banado.webp',photo:'banado-foto.jpg',author:'Iro Bosero',cc:'4.0',source:'Bañado_La_Estrella_–_Las_Lomitas_–_Formosa_25.jpg',story:['Algo no llegó al destino. Seguí las señales, mantené un camino alternativo y explicá qué se sabe del incidente.','Something did not reach its destination. Follow the signals, keep a fallback, and explain what is known about the incident.']},
+{title:'Plaza San Martín',area:['CAPITAL · PUNTO DE ENCUENTRO','CAPITAL · MEETING POINT'],art:'06-plaza.webp',photo:'plaza-foto.jpg',author:'Iro Bosero',cc:'4.0',source:'Plaza_San_Martín_-_Ciudad_de_Formosa_02.jpg',story:['Presentá lo que construiste. Contá un problema, lo que hiciste y cómo comprobaste que quedó bien. Después probá decirlo en el otro idioma.','Present what you built. Describe a problem, what you did, and how you verified it. Then try saying it in the other language.']}
+];
+const communityPhotos=[
+['Banderas en la ciudad','Flags in the city','bandera-aporte.jpg'],
+['Plaza y monumento','Plaza and monument','plaza-aporte.jpg'],
+['Humedal formoseño','Formosa wetlands','humedal-aporte.jpg'],
+['Cruz del Norte','Cruz del Norte','cruz-aporte.jpg']
+];

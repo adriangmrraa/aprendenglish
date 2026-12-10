@@ -12,3 +12,10 @@ click({view:'flow'});[4,3,2,1,0].forEach(i=>click({add:String(i)}));click({check
 click({view:'dict'});events.input({target:{id:'search',value:'today'}});assert.match(cell('#results').innerHTML,/Hoy/);click({term:'0'});assert.match(cell('#term-body').innerHTML,/oy/);click({close:''});assert(!cell('#term').open);
 click({view:'boss'});events.input({target:{id:'notes',value:'<test>'}});assert.equal(JSON.parse(stored['lapacho-lab-v1']).notes[0],'<test>');run('render()');assert.match(cell('#screen').innerHTML,/&lt;test&gt;/);
 console.log('OK: 24 questions, 10 phrase pairs, '+run('glossary.length')+' terms; scoring, both routes, native event flow, glossary, saved notes and safe render.');
+click({view:'places'});assert.match(cell('#screen').innerHTML,/The places behind the game/);
+assert.equal(run('places.length'),6);assert(run('places.every(p=>p.story.length===2&&p.source&&p.author&&p.area.length===2)'));
+for(const f of run('places.flatMap(p=>[p.art,p.photo]).concat(communityPhotos.map(p=>p[2]))'))assert(fs.statSync('public/formosa-v2/'+f).size>0);
+click({place:'0'});assert.match(cell('#term-body').innerHTML,/CeElizabethMA/);assert.match(cell('#term-body').innerHTML,/CC BY-SA 4.0/);click({close:''});
+click({community:'3'});assert.match(cell('#term-body').innerHTML,/cruz-aporte.jpg/);click({close:''});
+click({quiz:'5'});assert.match(cell('#screen').innerHTML,/Plaza San Martín/);
+console.log('OK: six scenes, real photo files and credits, intact postcards, mission hooks, bilingual field guide.');
