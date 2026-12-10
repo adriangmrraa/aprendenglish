@@ -1,0 +1,14 @@
+const vm=require('node:vm'), fs=require('node:fs'),assert=require('node:assert/strict');
+const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{innerHTML:'',textContent:'',focus(){},setAttribute(){},getAttribute(){return ""},showModal(){this.open=true},close(){this.open=false}});return cells.get(k)};
+const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
+for(const name of ['data.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
+assert.match(cell('#screen').innerHTML,/Mapa de entrenamiento/);
+assert.equal(run('quiz.flat().length'),24);assert.equal(run('phrases.length'),10);assert.equal(run('new Set(glossary.map(g=>g[0])).size'),run('glossary.length'));assert(run('quiz.flat().every(q=>q[2].length===3&&q[3]>=0&&q[3]<3&&q[6].every(t=>glossary.some(g=>g[0]===t)))'));
+const click=(dataset,id='')=>events.click({target:{closest:()=>({dataset,id,focus(){}})}});
+click({quiz:'0'});click({choose:'2'});assert.match(cell('#screen').innerHTML,/Probá otra vez/);assert.equal(run('xp()'),0);click({choose:'0'});assert.equal(run('xp()'),20);click({next:''});assert.equal(run('step'),1);
+click({view:'words'});[0,1,2,3,4].forEach(i=>click({add:String(i)}));click({check:''});assert.equal(run('xp()'),35);assert.match(cell('#screen').innerHTML,/tu-DÉI/);
+click({},'switch');assert.match(cell('#screen').innerHTML,/Say it in Spanish/);[0,1,2,3].forEach(i=>click({add:String(i)}));click({check:''});assert.equal(run('xp()'),50);
+click({view:'flow'});[4,3,2,1,0].forEach(i=>click({add:String(i)}));click({check:''});assert.match(cell('#screen').innerHTML,/Check the order/);run('setup();render()');[0,1,2,3,4].forEach(i=>click({add:String(i)}));click({check:''});assert.equal(run('xp()'),75);
+click({view:'dict'});events.input({target:{id:'search',value:'today'}});assert.match(cell('#results').innerHTML,/Hoy/);click({term:'0'});assert.match(cell('#term-body').innerHTML,/oy/);click({close:''});assert(!cell('#term').open);
+click({view:'boss'});events.input({target:{id:'notes',value:'<test>'}});assert.equal(JSON.parse(stored['lapacho-lab-v1']).notes[0],'<test>');run('render()');assert.match(cell('#screen').innerHTML,/&lt;test&gt;/);
+console.log('OK: 24 questions, 10 phrase pairs, '+run('glossary.length')+' terms; scoring, both routes, native event flow, glossary, saved notes and safe render.');
