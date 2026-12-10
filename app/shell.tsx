@@ -19,5 +19,6 @@ export function GameShell() {
     <div id="toast" role="status" aria-live="polite"></div>
     <Script src="/data.js" strategy="afterInteractive" onReady={()=>setLoaded(true)} />
     {loaded ? <Script src="/app.js" strategy="afterInteractive" /> : null}
+    {loaded ? <Script src="/share-card.js" strategy="afterInteractive" /> : null}
   </>;
 }
