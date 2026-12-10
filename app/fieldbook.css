@@ -530,3 +530,23 @@ html:has(.game-frame){max-width:100%;overflow:hidden;overscroll-behavior:none}
  .game-frame .quiet-home h1{font-size:1.8rem}
  .game-frame .game-home-stage>.quiet-home .hero-copy{padding-block:5px 13px}
 }
+@media(orientation:landscape) and (max-height:590px){
+ .game-home-stage .mission-picker{display:grid;grid-template-rows:minmax(0,1fr);padding:0}
+ .mission-picker-top{position:absolute;z-index:5;inset:0 0 auto;margin:0;padding:1px 8px}
+ .mission-stage{margin:30px 0 16px}
+ .mission-slide{height:94%}
+ .mission-dock{position:absolute;z-index:5;inset:auto 0 0;justify-self:stretch;width:100%;padding:0 8px;pointer-events:none}
+ .mission-dock button{pointer-events:auto}
+ .mission-dock .mission-arrow{min-height:36px;max-height:36px;width:39px;border-color:#8d7591;background:#20162be8}
+ .mission-dots{pointer-events:none}
+ .mission-dot{min-height:30px;pointer-events:auto}
+ .mission-count{display:none}
+}
+@media(orientation:landscape) and (max-height:310px){
+ .mission-stage{margin:23px 0 2px}
+ .mission-dots{display:none}
+ .mission-picker-top h1{font-size:1.12rem}
+ .mission-slide-copy{padding:5px 8px}
+ .mission-slide-copy .mission-num{font-size:.6rem}
+}
+@media(display-mode:standalone){.game-frame{padding-top:env(safe-area-inset-top)}}
