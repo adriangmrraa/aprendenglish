@@ -460,6 +460,7 @@ document.addEventListener('pointerdown',e=>{
  if(!['words','flow'].includes(page)||solutionPreview||won||e.isPrimary===false||e.button!==0)return;
  const piece=e.target.closest?.('.bank [data-add],.puzzle-board [data-drop]');
  if(!piece||piece.disabled)return;
+ mutePuzzleTap=0; // A new deliberate tap must not inherit the previous drag's click suppression.
  puzzlePointer={pointer:e.pointerId,piece,id:Number(piece.dataset.add??piece.dataset.drop),key:sequenceKey(),x:e.clientX,y:e.clientY};
 },{passive:true});
 function puzzleDrop(x,y){
