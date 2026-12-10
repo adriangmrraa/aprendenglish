@@ -5,7 +5,7 @@ for(const name of ['data.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'
 assert.match(cell('#screen').innerHTML,/Mapa de entrenamiento/);
 const mangoHome=cell('#screen').innerHTML;
 assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
-assert(mangoHome.indexOf('class="mango-link"')<mangoHome.indexOf('class="hero hero-world"'));
+assert(mangoHome.indexOf('class="mango-link"')<mangoHome.indexOf('class="hero hero-world quiet-home"'));
 run("s.lang='es';render()");
 assert.match(cell('#screen').innerHTML,/A Formosa game by Zerojsx/);
 run("s.lang='en';render()");
@@ -72,8 +72,8 @@ console.log('OK: six bilingual practical labs, outcome-based edge cases, feedbac
   const shell=fs.readFileSync('app/shell.tsx','utf8');
   assert.match(CSS,/prefers-reduced-motion:reduce/);
   assert.match(shell,/src="\/motion.js"/);
-  assert.match(run('home()'),/class="hero-art field-coordinates"/);
-  assert(run('home().indexOf("mango-link") < home().indexOf("hero hero-world")'));
+  assert.match(run('home()'),/class="home-place"/);
+  assert(run('home().indexOf("mango-link") < home().indexOf("hero hero-world quiet-home")'));
   const motion=fs.readFileSync('public/motion.js','utf8');
   for (const reduced of [true,false]) {
     let animated=0,observed=0,handlers={};
@@ -108,13 +108,20 @@ const revealAndClose=(explanation)=>{
 };
 const solveSequenceAfterReveal=(view,flowIndex,explain,expected)=>{
  click({view});if(view==='flow')click({flow:String(flowIndex)});
+ if(view==='words')run('openSequence(0,{practice:true});render()');
+ run("delete coaching().wrong[sequenceKey()];delete coaching().viewed[sequenceKey()];if(page==='flow')delete s.flow['flow-'+hat];else delete s.phrased[keyP()];setup();render()");
  assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);
  const tokens=run("page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][side()].split(' ')");
- tokens.map((_,i)=>i).reverse().forEach(i=>click({add:String(i)}));click({check:''});
+ tokens.map((_,i)=>i).reverse().forEach(i=>click({add:String(i)}));
+ for(let n=1;n<=3;n++){
+  click({check:''});assert.equal(run('wrongCount(sequenceKey())'),n);
+  if(n<3){assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);click({showSolution:''});assert.equal(run('learned(sequenceKey())'),false)}
+ }
  const original=run('seq.join()');
  assert.match(cell('#screen').innerHTML,/data-show-solution/);
  const evidence=revealAndClose(explain);
  assert.match(cell('#screen').innerHTML,/puzzle-solution/);
+ assert.equal(run('learned(sequenceKey())'),true);assert.match(cell('#screen').innerHTML,/data-next-assistance/);
  assert.deepEqual([...cell('#screen').innerHTML.matchAll(/class="word solution-piece">([^<]*)<\/span>/g)].map(x=>x[1]),Array.from(tokens));
  assert.equal(run('seq.join()'),original);
  assert.equal(JSON.parse(stored['lapacho-lab-v1']).resume.seq.join(),original);
@@ -123,6 +130,8 @@ const solveSequenceAfterReveal=(view,flowIndex,explain,expected)=>{
  assert.equal(run('seq.join()'),original);
  tokens.map((_,i)=>i).forEach(i=>click({drop:String(i)}));tokens.map((_,i)=>i).forEach(i=>click({add:String(i)}));click({check:''});
  assert.equal(run('won'),true);assert.match(cell('#screen').innerHTML,expected);
+ assert.equal(run('sequenceSolved()'),false);assert.equal(run('learned(sequenceKey())'),true);
+
 };
 solveSequenceAfterReveal('words',0,/Today significa hoy/,/¡Bien!/);
 click({},'switch');
@@ -131,24 +140,32 @@ solveSequenceAfterReveal('flow',0,/deduplicate before touching the calendar/,/sa
 solveSequenceAfterReveal('flow',1,/repeatable test case/,/Verify the fix/);
 click({},'switch');
 click({quiz:'0'});const right=run('currentQuiz()[3]');
-click({choose:String((right+1)%3)});
+for(let n=1;n<=3;n++){
+ click({choose:String((right+1)%3)});assert.equal(run('wrongCount(quizHelp())'),n);
+ if(n<3){assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);click({next:''});assert.equal(run('step'),1)}
+}
 const quizGrade=revealAndClose(/No suma puntos/);
 assert.match(cell('#screen').innerHTML,new RegExp('class="opt ok" data-choose="'+right+'" disabled'));
-assert.doesNotMatch(cell('#screen').innerHTML,/data-next/);
+assert.match(cell('#screen').innerHTML,/data-next data-next-assistance/);assert.equal(run('assistedQuiz(0)'),1);
 click({choose:String(right)});assert.equal(noRewardExpected(),quizGrade);
-click({retrySolution:''});click({choose:String(right)});assert.match(cell('#screen').innerHTML,/data-next/);
-click({quiz:'0'});click({practical:'0'});chooseLab(0,0);chooseLab(1,0);chooseLab(2,0);click({testLab:''});
+click({retrySolution:''});click({choose:String(right)});assert.match(cell('#screen').innerHTML,/data-next/);assert.equal(run("!!s.answered['0-'+step]"),false);assert.match(cell('#screen').innerHTML,/Aprendido con ayuda/);
+click({quiz:'0'});click({practical:'0'});chooseLab(0,0);chooseLab(1,0);chooseLab(2,0);
+run('delete coaching().wrong[caseHelp()];practicalRecord(world).passed=false;render()');
+for(let n=1;n<=3;n++){
+ click({testLab:''});assert.equal(run('wrongCount(caseHelp())'),n);
+ if(n<3)assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);
+}
 assert.match(cell('#screen').innerHTML,/1\/3 requisitos cumplidos/);
 const labGrade=revealAndClose(/La agenda rechazó el turno → Sin confirmación/);
 assert.match(cell('#screen').innerHTML,/data-lab-choice="1" disabled.*value="2" selected/);
 assert.doesNotMatch(cell('#screen').innerHTML,/data-test-lab/);
 click({testLab:''});assert.equal(noRewardExpected(),labGrade);
 click({retrySolution:''});assert.equal(run('practicalRecord(0).picks.join()'),'0,0,0');
-chooseLab(0,1);chooseLab(1,2);click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
+chooseLab(0,1);chooseLab(1,2);click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);assert.equal(run('practicalRecord(0).passed'),false);
 console.log('OK: solution preview and explained dialog in both phrase directions, both operation sequences, technical quiz, and practical cases; unchanged grades/XP and retryable original drafts.');
 {
   run("window.history={replaceState(_s,_t,url){window.entryPath=url}};window.location={hash:'#ingles',pathname:'/',search:''}");
-  assert(run("openPublicEntry()"));assert.equal(run("page"),'words');assert.equal(run("hat"),0);
+  assert(run("openPublicEntry()"));assert.equal(run("page"),'words');assert.equal(run("hat"),1);
   run("window.location.hash='#banado-la-estrella'");
   assert(run("openPublicEntry()"));assert.equal(run("page"),'quiz');assert.equal(run("world"),4);
   assert.equal(run("window.entryPath"),'/');
@@ -213,7 +230,10 @@ console.log('OK: solution preview and explained dialog in both phrase directions
  assert.match(cell('#screen').innerHTML,/quiz-gloss/);
  const correct=run('currentQuiz()[3]');
  click({choose:String((correct+1)%3)});
- assert.match(cell('#screen').innerHTML,/quiz-try.*data-show-solution/);
+ assert.match(cell('#screen').innerHTML,/quiz-try.*1 \/ 3/);
+ assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);
+ click({choose:String((correct+2)%3)});assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);
+ click({choose:String((correct+1)%3)});assert.match(cell('#screen').innerHTML,/quiz-try.*data-show-solution/);
  click({choose:String(correct)});
  const markup=cell('#screen').innerHTML;
  assert.match(markup,/quiz-outcome.*quiz-confirmed-answer.*quiz-why.*data-next/);
@@ -221,3 +241,36 @@ console.log('OK: solution preview and explained dialog in both phrase directions
  assert.doesNotMatch(markup,/class="explain"/);
  console.log('OK: feedback replaces choices, fronts the next action, and preserves solution after errors.');
 }
+
+// An assisted question advances only when the explanation is opened, survives navigation,
+// contributes to mission traversal (not scored answers), and cannot inflate XP in replay.
+{
+ click({quiz:'1'});const n=run('step'),w=run('world'), key=run('quizHelp()'), right=run('currentQuiz()[3]');
+ const oldXp=run('xp()'),oldSolved=run('count(world)'),oldTraversed=run('traversed(world)');
+ for(let i=1;i<=2;i++){click({choose:String((right+i)%3)});assert.equal(run('wrongCount(quizHelp())'),i)}
+ click({view:'home'});run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+ click({quiz:'1'});assert.equal(run('step'),n);assert.equal(run('wrongCount(quizHelp())'),2);
+ click({choose:String((right+1)%3)});assert.match(cell('#screen').innerHTML,/data-show-solution/);
+ assert.equal(run('traversed(world)'),oldTraversed);assert.equal(run('learned(quizHelp())'),false);
+ click({next:''});assert.equal(run('step'),n);
+ revealAndClose(/Solución explicada/);
+ assert.equal(run('xp()'),oldXp);assert.equal(run('count(world)'),oldSolved);
+ assert.equal(run('traversed(world)'),oldTraversed+1);
+ assert.equal(JSON.parse(stored['lapacho-lab-v1']).coaching.viewed[key],true);
+ click({next:'',nextAssistance:''});assert.notEqual(run('step'),n);
+ click({view:'home'});run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+ click({quiz:String(w)});assert.notEqual(run('step'),n);
+ click({replayQuiz:String(w)});assert.equal(run('step'),0);
+ click({choose:String(right)});assert.equal(run('xp()'),oldXp+20);assert.equal(run('count(world)'),oldSolved+1);
+ assert.equal(JSON.parse(stored['lapacho-lab-v1']).coaching.viewed[key],true);
+ assert.equal(run("s.first['1-0']"),false);
+ console.log('OK: assisted traversal and three failed turns persist without false scoring, including explicit practice.');
+}
+
+assert.equal(JSON.parse(fs.readFileSync("public/formosa-realism/credits.json")).length,6);
+for(const p of run('places.map(x=>x.art)'))assert(fs.statSync('public/formosa-realism/'+p).size>10000);
+assert.match(run('home()'),/home-atlas.*<summary>/);
+assert.match(fs.readFileSync('app/fieldbook.css','utf8'),/height:100dvh/);
+assert.match(cell('#nav').innerHTML,/data-view="home"[^>]*>.*<svg[^>]*>.*Inicio|data-view="home"[^>]*>.*<svg[^>]*>.*Home/);
+click({quiz:'2'});assert.match(cell('#screen').innerHTML,/← Volver al inicio|← Back home/);
+click({view:'home'});assert.match(cell('#screen').innerHTML,/home-atlas/);
