@@ -26,7 +26,7 @@ const learned=k=>coaching().viewed[k]===true;
 const readyForHelp=k=>wrongCount(k)>=helpThreshold;
 const helpLabel=()=>L('Aprendido con ayuda','Learned with help');
 const helpState=()=>'<p class="assisted-label">'+helpLabel()+' · '+L('Sin puntos.','No points.')+'</p>';
-const helpCounter=k=>L('Intentos fallidos: ','Wrong attempts: ')+wrongCount(k)+' / '+helpThreshold;
+const helpCounter=k=>L('Intentos fallidos: ','Wrong attempts: ')+Math.min(helpThreshold,wrongCount(k))+' / '+helpThreshold;
 const oldSolved=()=>Object.keys(s.history?.intro?.answered||{}).length;
 function persist(){try{localStorage.setItem('lapacho-lab-v1',JSON.stringify(s))}catch{}}
 function activity(){const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');s.activity[day]=(s.activity[day]||0)+1;}
