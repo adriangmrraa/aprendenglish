@@ -25,3 +25,6 @@ header{position:sticky;top:0;z-index:5;background:#17122df2;backdrop-filter:blur
 .mango-label small{font-size:.76rem;color:var(--muted)}
 .mango-cta{flex:none;color:var(--yellow);font-size:.85rem;font-weight:850;white-space:nowrap}
 @media(max-width:520px){.mango-link{min-height:50px;gap:8px;padding-inline:9px;margin-bottom:11px}.mango-label{display:grid;gap:3px}.mango-label strong{font-size:.88rem}.mango-label small{font-size:.7rem}}
+
+/* Practice lab */
+.lab-fields{display:grid;gap:12px;margin:18px 0}.lab-fields label{display:grid;gap:5px;font-weight:720}.lab-fields select{width:100%;min-height:46px;font:inherit;color:var(--text);background:var(--panel2);border:1px solid #806792;border-radius:11px;padding:8px 12px}.lab-fields select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}.lab-meta{margin-top:13px;font-size:.85rem}.lab-report:focus{outline:2px solid var(--mint);outline-offset:3px}.lab-result{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.lab-result ul{padding-left:21px;color:var(--muted);margin:6px 0;line-height:1.6}.lab-pass{color:var(--mint)}.lab-fail{color:var(--danger)}
