@@ -1,7 +1,7 @@
 const vm=require('node:vm'), fs=require('node:fs'),assert=require('node:assert/strict');
 const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{innerHTML:'',textContent:'',focus(){},setAttribute(){},getAttribute(){return ""},showModal(){this.open=true},close(){this.open=false}});return cells.get(k)};
 const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
-for(const name of ['data.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
+for(const name of ['data.js','labs-a.js','labs-b.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
 assert.match(cell('#screen').innerHTML,/Ver misiones/);
 const mangoHome=cell('#screen').innerHTML;
 assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
@@ -59,9 +59,9 @@ const activityAfterLab=run('Object.values(s.activity).reduce((a,b)=>a+b,0)');
 click({testLab:''});assert.equal(run('Object.values(s.activity).reduce((a,b)=>a+b,0)'),activityAfterLab);
 click({clearLab:''});assert.equal(run('practicalRecord(0).picks.length'),0);assert.equal(run('practicalRecord(0).passed'),true);
 click({resumeQuiz:''});assert.match(cell('#screen').innerHTML,/Compartir esta misión/);
-assert.match(cell('#screen').innerHTML,/Caso práctico ✓/);
+assert.match(cell('#screen').innerHTML,/Casos prácticos · 1\/[0-9]+/);
 for(let i=1;i<6;i++){
- click({quiz:String(i)});assert.match(cell('#screen').innerHTML,/Caso práctico/);
+ click({quiz:String(i)});assert.match(cell('#screen').innerHTML,/Casos prácticos/);
  click({practical:String(i)});assert.match(cell('#screen').innerHTML,/Requisitos del negocio/);
  let picks=run(`practicalLabs[${i}].rules.map(r=>r.options.findIndex((_,n)=>r.cases.every(([input,wanted])=>r.run(n,input)===wanted)))`);
  picks.forEach((n,k)=>chooseLab(k,n));click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
@@ -295,4 +295,37 @@ click({view:'home'});assert.match(cell('#screen').innerHTML,/mission-preview/);
  run('muteMissionTap=0');click({quiz:'4',missionSlide:'active'});assert.equal(run('page'),'quiz');
  assert.equal(run('world'),4);
  console.log('OK: mission preview, three-card selector, swipe vs vertical gesture, pop-back and direct mission routing.');
+}
+{
+ assert.equal(run("practicalBank.length"),6);
+ assert.equal(run("practicalBank.map(a=>a.length).join(',')"),"10,10,10,10,10,10");
+ assert.equal(run("new Set(practicalBank.flat().map(a=>a.title[0])).size"),60);
+ assert(run("practicalBank.flat().every(l=>l.title.length===2&&l.brief.length===2&&l.rules.length>=2&&l.rules.every(r=>r.options.length===3&&r.options.every(p=>p.length===2&&p.every(Boolean))&&r.cases.length>=2&&r.cases.every(([input,expect,es,en])=>r.out[expect]&&es&&en&&r.options.every((_,i)=>r.out[r.run(i,input)]))&&r.options.filter((_,i)=>r.cases.every(([input,expected])=>r.run(i,input)===expected)).length===1))"));
+ for(let w=0;w<6;w++){
+  click({quiz:String(w)});click({practicalList:String(w)});
+  assert.equal((cell('#screen').innerHTML.match(/data-case="[0-9]"/g)||[]).length,10);
+  assert.equal(run("world"),w);
+ }
+ click({quiz:'0'});click({practicalList:'0'});
+ click({practical:'0',case:'1'});
+ const xpOld=run('xp()'),attemptsOriginal=run('practicalRecord(0,0).attempts'),labsInitially=run('practicalSolved(0)'),helpInitially=run('practicalHelped(0)');
+ const correct=Array.from(run('activeCase().rules.map(labAnswer)'));
+ correct.forEach((n,i)=>chooseLab(i,n));click({testLab:''});
+ assert.equal(run('xp()'),xpOld+15);click({testLab:''});assert.equal(run('xp()'),xpOld+15);
+ assert.equal(run('practicalRecord(0,0).attempts'),attemptsOriginal);
+ assert.equal(run('practicalRecord(0,1).passed'),true);
+ run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+ assert.equal(run('caseCursor'),1);assert.equal(run('xp()'),xpOld+15);
+ click({caseNext:''});assert.equal(run('caseCursor'),2);
+ const solved=Array.from(run('activeCase().rules.map(labAnswer)'));
+ solved.map(n=>(n+1)%3).forEach((n,i)=>chooseLab(i,n));
+ for(let k=0;k<3;k++){click({testLab:''});assert.equal(cell('#screen').innerHTML.includes('data-show-solution'),k===2)}
+ click({showSolution:''});click({close:''});
+ assert.equal(run('xp()'),xpOld+15);
+ assert.equal(run('learned(caseHelp())'),true);
+ click({caseNext:''});assert.equal(run('caseCursor'),3);
+ click({practicalList:'0'});assert.match(cell('#screen').innerHTML,/resueltos/);
+ assert.equal(run('practicalHelped(0)'),helpInitially+1);
+ assert.equal(run('practicalSolved(0)'),labsInitially+1);
+ console.log('OK: 60 bilingual operational cases with unique viable policies, route progress, isolated attempts, resume, 15 XP once and zero XP on assisted completion.');
 }
