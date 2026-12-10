@@ -146,3 +146,13 @@ click({testLab:''});assert.equal(noRewardExpected(),labGrade);
 click({retrySolution:''});assert.equal(run('practicalRecord(0).picks.join()'),'0,0,0');
 chooseLab(0,1);chooseLab(1,2);click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
 console.log('OK: solution preview and explained dialog in both phrase directions, both operation sequences, technical quiz, and practical cases; unchanged grades/XP and retryable original drafts.');
+{
+  run("window.history={replaceState(_s,_t,url){window.entryPath=url}};window.location={hash:'#ingles',pathname:'/',search:''}");
+  assert(run("openPublicEntry()"));assert.equal(run("page"),'words');assert.equal(run("hat"),0);
+  run("window.location.hash='#banado-la-estrella'");
+  assert(run("openPublicEntry()"));assert.equal(run("page"),'quiz');assert.equal(run("world"),4);
+  assert.equal(run("window.entryPath"),'/');
+  run("window.location.hash='#not-a-public-entry'");
+  assert(!run("openPublicEntry()"));
+  console.log('OK: public lesson links open the intended puzzle without changing earned scores.');
+}
