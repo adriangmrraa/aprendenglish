@@ -10,7 +10,9 @@ export const metadata: Metadata = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   title: "Lapacho Lab · Formosa.dev",
   description: "Jugá, construí y aprendé a explicar agentes de IA en inglés y español. Un laboratorio de Formosa.dev.",
-  icons: { icon: "/formosa.webp" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Lapacho Lab", statusBarStyle: "black-translucent" },
+  icons: { icon: "/formosa.webp", apple: "/lapacho-192.png" },
 };
 export const viewport: Viewport = { themeColor: "#17122d", viewportFit: "cover" };
 

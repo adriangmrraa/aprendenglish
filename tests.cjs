@@ -2,7 +2,7 @@ const vm=require('node:vm'), fs=require('node:fs'),assert=require('node:assert/s
 const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{innerHTML:'',textContent:'',focus(){},setAttribute(){},getAttribute(){return ""},showModal(){this.open=true},close(){this.open=false}});return cells.get(k)};
 const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
 for(const name of ['data.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
-assert.match(cell('#screen').innerHTML,/Mapa de entrenamiento/);
+assert.match(cell('#screen').innerHTML,/Ver misiones/);
 const mangoHome=cell('#screen').innerHTML;
 assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
 assert(mangoHome.indexOf('class="mango-link"')<mangoHome.indexOf('class="hero hero-world quiet-home"'));
@@ -71,7 +71,7 @@ console.log('OK: six bilingual practical labs, outcome-based edge cases, feedbac
   const CSS=fs.readFileSync('app/fieldbook.css','utf8');
   const shell=fs.readFileSync('app/shell.tsx','utf8');
   assert.match(CSS,/prefers-reduced-motion:reduce/);
-  assert.match(shell,/src="\/motion.js"/);
+  assert.match(shell,/src=\{["']\/motion\.js/);
   assert.match(run('home()'),/class="home-place"/);
   assert(run('home().indexOf("mango-link") < home().indexOf("hero hero-world quiet-home")'));
   const motion=fs.readFileSync('public/motion.js','utf8');
@@ -269,8 +269,30 @@ console.log('OK: solution preview and explained dialog in both phrase directions
 
 assert.equal(JSON.parse(fs.readFileSync("public/formosa-realism/credits.json")).length,6);
 for(const p of run('places.map(x=>x.art)'))assert(fs.statSync('public/formosa-realism/'+p).size>10000);
-assert.match(run('home()'),/home-atlas.*<summary>/);
+assert.match(run('home()'),/mission-preview.*data-mission-open/);
 assert.match(fs.readFileSync('app/fieldbook.css','utf8'),/height:100dvh/);
 assert.match(cell('#nav').innerHTML,/data-view="home"[^>]*>.*<svg[^>]*>.*Inicio|data-view="home"[^>]*>.*<svg[^>]*>.*Home/);
 click({quiz:'2'});assert.match(cell('#screen').innerHTML,/← Volver al inicio|← Back home/);
-click({view:'home'});assert.match(cell('#screen').innerHTML,/home-atlas/);
+click({view:'home'});assert.match(cell('#screen').innerHTML,/mission-preview/);
+{
+ click({view:'home'});assert.match(cell('#screen').innerHTML,/data-mode="hero"/);
+ assert.doesNotMatch(cell('#screen').innerHTML,/data-mission-track/);
+ click({missionOpen:''});
+ assert.match(cell('#screen').innerHTML,/data-mode="selector"/);
+ assert.doesNotMatch(cell('#screen').innerHTML,/class="hero hero-world/);
+ assert.equal((cell('#screen').innerHTML.match(/data-mission-slide=/g)||[]).length,3);
+ const first=run("selectedMission");
+ click({missionStep:'1'});assert.equal(run("selectedMission"),(first+1)%6);
+ click({missionStep:'-1'});assert.equal(run("selectedMission"),first);
+ click({missionIndex:'4'});assert.match(cell('#screen').innerHTML,/data-mission-slide="active" data-quiz="4"/);
+ const e={isPrimary:true,target:{closest:()=>true},pointerType:'touch',pointerId:17,clientX:200,clientY:90};
+ events.pointerdown(e);events.pointerup({...e,clientX:125,clientY:96});
+ assert.equal(run("selectedMission"),5);
+ events.pointerdown(e);events.pointerup({...e,clientX:202,clientY:14});
+ assert.equal(run("selectedMission"),5);
+ click({missionClose:''});assert.match(cell('#screen').innerHTML,/data-mode="hero"/);
+ click({missionOpen:''});click({quiz:'4',missionSlide:'active'});assert.equal(run('page'),'home'); // ignore synthetic click immediately after swipe projection
+ run('muteMissionTap=0');click({quiz:'4',missionSlide:'active'});assert.equal(run('page'),'quiz');
+ assert.equal(run('world'),4);
+ console.log('OK: mission preview, three-card selector, swipe vs vertical gesture, pop-back and direct mission routing.');
+}

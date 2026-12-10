@@ -75,20 +75,51 @@ function openPhoto(i,user=false){const p=places[i],c=communityPhotos[i];if(user&
  $('#term-body').innerHTML=badge(user?L('Postal de la comunidad','Community postcard'):L('Foto del lugar real','Photo of the real place'))+'<h2 id="term-title">'+safe(title)+'</h2><img class="real-photo" alt="'+safe(title)+'" src="'+src+'" decoding="async">'+(user?'<p>'+L('Archivo presentado por la comunidad; sin modificación en el laboratorio.','Community-submitted file; unmodified by the lab.')+'</p>':'<p><a href="'+placeSource(p)+'" target="_blank" rel="noopener">'+safe(p.author)+' · Wikimedia Commons</a> · <a href="'+license(p)+'" target="_blank" rel="noopener">CC BY-SA '+p.cc+'</a></p>');
  if(!term.open){if(term.showModal)term.showModal();else term.setAttribute('open','')}}
 function mangoLink(){return '<a class="mango-link" href="https://zerojsx.com/republica-mango/juego/index.html" target="_blank" rel="noopener noreferrer" aria-label="'+L('Jugar República Mango, de Zerojsx (abre en otra pestaña)','Play República Mango by Zerojsx (opens in a new tab)')+'"><span class="mango-icon" aria-hidden="true">✦</span><span class="mango-label"><strong>República Mango</strong><small>'+L('Juego formoseño de Zerojsx','A Formosa game by Zerojsx')+'</small></span><span class="mango-cta" aria-hidden="true">'+L('Jugar','Play')+' →</span></a>'}
+let missionSelector=false, selectedMission=0, slideDirection=0, missionPointer=null, muteMissionTap=0;
+function wrapMission(i){return ((i%worlds.length)+worlds.length)%worlds.length}
+function recommendedMission(){return Math.max(0,worlds.findIndex((_,i)=>traversed(i)<quiz[i].length))}
+function changeMission(i,dir=0,focus=''){
+ selectedMission=wrapMission(i);slideDirection=dir;
+ render();
+ if(focus)$(focus)?.focus({preventScroll:true});
+}
+async function fullscreenGame(){
+ const frame=$('#lapacho-frame');
+ try{
+   if(document.fullscreenElement){await document.exitFullscreen();return}
+   if(document.fullscreenEnabled&&frame?.requestFullscreen){await frame.requestFullscreen();return}
+   if(document.webkitFullscreenElement&&document.webkitExitFullscreen){document.webkitExitFullscreen();return}
+   if(document.webkitFullscreenEnabled&&frame?.webkitRequestFullscreen){frame.webkitRequestFullscreen();return}
+ }catch{}
+ $('#term-body').innerHTML=badge(L('Modo app','App mode'))+'<h2 id="term-title">'+L('Jugar sin las barras de Safari','Play without Safari’s bars')+'</h2><p>'+L('En iPhone: tocá Compartir en Safari, elegí Agregar a pantalla de inicio y activá Abrir como app web si te aparece. Entrá al juego desde el ícono.','On iPhone: tap Share in Safari, choose Add to Home Screen and enable Open as Web App if available. Launch the game from its icon.')+'</p><p>'+L('Si abrís el juego como app por primera vez, tu progreso de Safari puede no acompañarte.','Your Safari progress may not carry over the first time you open the installed app.')+'</p>';
+ if(!term.open){if(term.showModal)term.showModal();else term.setAttribute('open','')}
+}
+function missionCarousel(){
+ const n=selectedMission,worldData=worlds[n],missionTitle=L(worldData[2],worldData[3]);
+ return '<section class="mission-picker" role="region" aria-roledescription="'+L('carrusel','carousel')+'" aria-labelledby="mission-picker-title" data-direction="'+slideDirection+'">'+
+ '<div class="mission-picker-top"><div><span>'+L('FORMOSA · CAMPAÑA','FORMOSA · CAMPAIGN')+'</span><h1 id="mission-picker-title">'+L('Elegí tu misión','Choose a mission')+'</h1></div>'+
+ B(L('← Volver','← Back'),'data-mission-close','mission-picker-back')+'</div>'+
+ '<div class="mission-stage" data-mission-track>'+
+ [-1,1,0].map(offset=>{
+  const i=wrapMission(n+offset),[id,,es,enLabel]=worlds[i],p=places[i],active=offset===0;
+  return '<button type="button" data-mission-slide="'+(active?'active':offset<0?'prev':'next')+'" data-quiz="'+i+'" class="mission-slide" aria-label="'+safe(L('Jugar misión ','Play mission ')+id+': '+L(es,enLabel))+'" '+(active?'data-mission-active aria-current="true"':'tabindex="-1"')+'><img src="'+missionImage(p)+'" alt="" width="1280" height="720" draggable="false"><span class="mission-slide-copy"><span class="mission-num">'+L('MISIÓN','MISSION')+' '+id+'</span><strong>'+safe(L(es,enLabel))+'</strong><small>'+safe(p.title)+'</small></span></button>'
+ }).join('')+'</div>'+
+ '<div class="mission-dock">'+B('<span aria-hidden="true">←</span>','data-mission-step="-1" aria-label="'+L('Misión anterior','Previous mission')+'"','mission-arrow')+
+ '<div class="mission-select-meta"><span class="sr-mission" aria-live="polite">'+safe(missionTitle)+' · '+(n+1)+' / '+worlds.length+'</span><div class="mission-dots">'+worlds.map(([id,,es,enLabel],i)=>B('<span aria-hidden="true"></span>','data-mission-index="'+i+'" aria-label="'+safe(L('Mostrar misión ','Show mission ')+id+': '+L(es,enLabel))+'"'+(i===n?' aria-current="true"':''),'mission-dot')).join('')+'</div><span class="mission-count" aria-hidden="true">'+worldData[0]+' / '+String(worlds.length).padStart(2,'0')+'</span></div>'+
+ B('<span aria-hidden="true">→</span>','data-mission-step="1" aria-label="'+L('Misión siguiente','Next mission')+'"','mission-arrow')+'</div></section>';
+}
 function home(){
  const next=worlds.findIndex((_,i)=>traversed(i)<quiz[i].length),finished=next<0;
  const startTitle=finished?L('Ver tus resultados','See your results'):traversed(next)?L('Retomar misión','Resume mission'):L('Entrar al juego','Enter the game');
- const mapTitle=L('Ver las misiones','Explore missions');
- return mangoLink()+
- '<section class="hero hero-world quiet-home"><div class="hero-copy">'+badge(L('Un juego de Formosa.dev','A game by Formosa.dev'))+
+ const previewIndex=recommendedMission();
+ return mangoLink()+'<div class="game-home-stage" data-mode="'+(missionSelector?'selector':'hero')+'">'+
+ (missionSelector?missionCarousel():'<section class="hero hero-world quiet-home"><div class="hero-copy">'+badge(L('Un juego de Formosa.dev','A game by Formosa.dev'))+
  '<h1>'+L('Entrená<br><span class="accent">como agente.</span>','Train like<br><span class="accent">an agent.</span>')+'</h1>'+
  '<p>'+L('Resolvé casos de IA. Practicalos en inglés o español.','Solve AI challenges. Practice in English or Spanish.')+'</p>'+
- '<div class="actions">'+B(startTitle,'data-quiz="'+Math.max(0,next)+'"','primary')+'<a href="#misiones" class="quiet-map-link">'+mapTitle+'</a></div></div>'+
+ '<div class="actions">'+B(startTitle,'data-quiz="'+Math.max(0,next)+'"','primary')+'</div></div>'+
  '<div class="home-place"><strong>BAÑADO LA ESTRELLA</strong><a href="'+placeSource(places[4])+'" target="_blank" rel="noopener noreferrer">Iro Bosero · CC BY-SA 4.0</a></div></section>'+
- '<details class="home-atlas" id="misiones" aria-label="'+L('Mapa de entrenamiento','Training map')+'"><summary><span><small>'+L('El recorrido','Your route')+'</small><strong>'+mapTitle+'</strong></span><span class="atlas-count" aria-hidden="true">'+worlds.length+' <b>+</b></span></summary>'+
- '<div class="home-route-tools">'+B(L('Ver fotos y lugares','See places and photos'),'data-view="places"','micro')+B(L('Repasar','Review'),'data-view="review"','micro')+'</div>'+
- '<div class="grid scene-grid">'+worlds.map(([id,ic,a,b,d,e],i)=>'<button class="card scene-card" data-quiz="'+i+'"><img class="scene-thumb" src="'+missionImage(places[i])+'" alt="" width="928" height="580" loading="lazy" decoding="async"><div class="card-inner"><div class="line"><span class="glyph" aria-hidden="true">'+ic+'</span><span class="tag">'+(traversed(i)===quiz[i].length?L('COMPLETA','COMPLETE'):L('MISIÓN','MISSION')+' '+id)+'</span></div><h3>'+L(a,b)+'</h3><span class="place-name">'+places[i].title+'</span><p class="muted">'+L(d,e)+'</p>'+bar(traversed(i)*100/quiz[i].length)+'</div></button>').join('')+'</div></details>'+
- '<div class="footer home-footer"><a href="/sobre-lapacho">'+L('Qué es Lapacho Lab','About Lapacho Lab')+'</a><a href="/formosa-realism/credits.json" target="_blank" rel="noopener noreferrer">'+L('Créditos de escenarios','Scene credits')+'</a></div>';
+ '<button type="button" class="mission-preview" data-mission-open aria-label="'+L('Ver misiones','View missions')+'"><span class="mission-preview-art" aria-hidden="true">'+[0,1,2].map((v)=>'<img src="'+missionImage(places[wrapMission(previewIndex+v)])+'" alt="" width="1280" height="720" decoding="async">').join('')+'</span><span class="mission-preview-label"><small>'+L('EL RECORRIDO','THE ROUTE')+'</small><strong>'+L('Ver misiones','View missions')+'</strong></span><span class="mission-preview-arrow" aria-hidden="true">→</span></button>')+'</div>'+
+ '<div class="footer home-footer"><a href="/sobre-lapacho">'+L('Qué es Lapacho Lab','About Lapacho Lab')+'</a>'+B(L('Pantalla completa','Full screen'),'data-fullscreen','home-footer-action')+(missionSelector?'<button type="button" class="home-footer-action" data-view="places">'+L('Fotos y lugares','Places and photos')+'</button><button type="button" class="home-footer-action" data-view="review">'+L('Repasar','Review')+'</button>':'')+'<a href="/formosa-realism/credits.json" target="_blank" rel="noopener noreferrer">'+L('Créditos','Credits')+'</a></div>';
 }
 function practicalRecord(w){
  const r=s.practical[w];if(r&&typeof r==='object'&&Array.isArray(r.picks)&&Number.isInteger(r.attempts)&&r.attempts>=0)return r;
@@ -240,7 +271,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 if('showSolution'in d){showSolution();return}
 if('retrySolution'in d){solutionPreview=false;render();const focus={quiz:'[data-choose]',practical:'[data-lab-choice]',words:'[data-undo]',flow:'[data-undo]'};$(focus[page])?.focus({preventScroll:true});return}
 if(solutionPreview&&['check','choose','testLab','clearLab','add','drop','undo'].some(key=>key in d))return;
-if('place'in d){openPhoto(+d.place);return}if('community'in d){openPhoto(+d.community,true);return}if(d.say){speak(d.say,'slow'in d);return}if('term'in d){openTerm(+d.term);return}if(d.view){hat=0;go(d.view);return}if('quiz'in d){begin(+d.quiz);return}if('replayQuiz'in d){begin(+d.replayQuiz,0,'replay');return}
+if('place'in d){openPhoto(+d.place);return}if('community'in d){openPhoto(+d.community,true);return}if(d.say){speak(d.say,'slow'in d);return}if('term'in d){openTerm(+d.term);return}if(d.view){missionSelector=false;hat=0;go(d.view);return}
+if('fullscreen'in d){fullscreenGame();return}
+if('missionOpen'in d){missionSelector=true;changeMission(recommendedMission(),0,'[data-mission-active]');return}
+if('missionClose'in d){missionSelector=false;missionPointer=null;render();$('[data-mission-open]')?.focus({preventScroll:true});return}
+if('missionStep'in d){const delta=Number(d.missionStep);changeMission(selectedMission+delta,delta,'[data-mission-step="'+delta+'"]');return}
+if('missionIndex'in d){const index=Number(d.missionIndex);changeMission(index,Math.sign(index-selectedMission),'[data-mission-index="'+index+'"]');return}
+if('quiz'in d){if('missionSlide'in d&&Date.now()<muteMissionTap)return;missionSelector=false;begin(+d.quiz);return}if('replayQuiz'in d){begin(+d.replayQuiz,0,'replay');return}
 if('practical'in d){independentPractice=null;const w=Number(d.practical);if(!practicalLabs[w])return;world=w;solutionPreview=learned(caseHelp(w))&&!practicalRecord(w).passed;page='practical';render(true);return}
 if('replayLab'in d){if(page!=='practical'||!learned(caseHelp()))return;solutionPreview=false;startIndependent(caseHelp());const r=practicalRecord(world);r.picks=[];r.tested=false;render(true);return}
 if('testLab'in d){const r=practicalRecord(world),report=practicalReport(world,r.picks);if(report.some(x=>x.state==='missing'))return;r.attempts=Math.min(r.attempts+1,999);r.tested=true;if(report.every(x=>x.state==='passed')){if(!r.passed&&mayEarn(caseHelp())){r.passed=true;activity()}}else recordWrong(caseHelp());persist();render();const section=$('#lab-report');section?.focus({preventScroll:true});const box=section?.getBoundingClientRect?.(),nav=$('#nav')?.getBoundingClientRect?.();if(box&&nav&&box.top+65>nav.top)section.scrollIntoView?.({block:'start'});return}
@@ -266,6 +303,22 @@ if('undo'in d){const i=seq.pop();msg='';render();$('[data-add="'+i+'"]')?.focus(
 if('check'in d){if((page!=='flow'&&page!=='words')||won)return;const key=keyP();const tokens=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');if(seq.length!==tokens.length||new Set(seq).size!==tokens.length||seq.some(i=>!Number.isInteger(i)||i<0||i>=tokens.length))return;won=seq.map(i=>tokens[i]).join(' ')===tokens.join(' ');if(!won){recordWrong(sequenceKey());misses=wrongCount(sequenceKey())}
 if(won){const db=page==='flow'?s.flow:s.phrased,k=page==='flow'?'flow-'+hat:key;if(!db[k]&&mayEarn(sequenceKey())){db[k]=1;activity();clockToast(page==='flow'?'+25 XP':'+15 XP')}if(page==='words'&&(mayEarn(sequenceKey())||db[k]))mark('p:'+key,true);msg=page==='flow'?(hat===0?L('¡Flujo correcto! Solo confirmás cuando la agenda guardó el turno.','Correct! Confirm only after the appointment was saved.'):L('¡Flujo correcto! La corrección se prueba antes de publicarla.','Correct! Verify the fix before releasing it.')):L('¡Bien! Escuchá la frase y repetila cambiando una parte.','Nice! Listen and repeat with one detail changed.')}
 else{if(page==='words')mark('p:'+key,false);msg=page==='flow'?L('Revisá el orden. ¿Qué se debe verificar antes de ejecutar o confirmar?','Check the order. What must be verified before acting or confirming?'):L('Revisá el orden y volvé a intentarlo.','Check the order and try again.')}persist();render();(won?($('[data-phrase="1"]:not(:disabled)')||$('[data-flow="'+(1-hat)+'"]')):$('[data-undo]'))?.focus({preventScroll:true})}});
+document.addEventListener('pointerdown',e=>{
+ if(page==='home'&&missionSelector&&e.isPrimary!==false&&e.target.closest?.('[data-mission-track]')&&(e.pointerType!=='mouse'||e.button===0))missionPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+},{passive:true});
+document.addEventListener('pointercancel',e=>{if(missionPointer?.id===e.pointerId)missionPointer=null},{passive:true});
+document.addEventListener('pointerup',e=>{
+ if(!missionPointer||e.pointerId!==missionPointer.id)return;
+ const dx=e.clientX-missionPointer.x,dy=e.clientY-missionPointer.y;missionPointer=null;
+ if(page==='home'&&missionSelector&&Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.3){
+   muteMissionTap=Date.now()+260;const step=dx<0?1:-1;changeMission(selectedMission+step,step);
+ }
+},{passive:true});
+document.addEventListener('keydown',e=>{
+ if(page!=='home'||!missionSelector||!e.target.closest?.('.mission-picker'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;changeMission(selectedMission+d,d,'[data-mission-active]')}
+ else if(e.key==='Escape'){e.preventDefault();missionSelector=false;render();$('[data-mission-open]')?.focus({preventScroll:true})}
+});
 document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;dictList()}if(e.target.id==='notes'){s.notes[scenario]=e.target.value;persist()}});
 document.addEventListener('change',e=>{const field=e.target,i=Number(field.dataset?.labChoice),v=field.value===''?null:Number(field.value);if(solutionPreview||page!=='practical'||!Number.isInteger(i)||!practicalLabs[world].rules[i]||v!==null&&(!Number.isInteger(v)||v<0||v>=practicalLabs[world].rules[i].options.length))return;const r=practicalRecord(world);r.picks[i]=v;r.tested=false;persist();render();$('[data-lab-choice="'+i+'"]')?.focus({preventScroll:true})});
 function restore(){
