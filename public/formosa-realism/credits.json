@@ -1,0 +1,116 @@
+[
+  {
+    "file": "01-costanera.webp",
+    "title": "Costanera de Formosa",
+    "author": "Fernando Locatelli",
+    "sourceTitle": "Vista Costanera - panoramio.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vista_Costanera_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 125298,
+    "sha256": "eed2f22963fd6197c63a2c459069d56d34384162761888961f2c85990c345b25"
+  },
+  {
+    "file": "02-estacion.webp",
+    "title": "Estación Formosa",
+    "author": "Santiago matamoro",
+    "sourceTitle": "Estación Formosa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_Formosa.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 239824,
+    "sha256": "4ba5431640d1c6056cb5204af22223765a0edfcd239e29a2ec61841d247219a2"
+  },
+  {
+    "file": "03-riacho.webp",
+    "title": "Puente Riacho Formosa",
+    "author": "Tencho",
+    "sourceTitle": "Puente Riacho Formosa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Puente_Riacho_Formosa.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 99934,
+    "sha256": "07820b058c0322477321289701ec3516bef91f13371af06398d644c9d1a8ac35"
+  },
+  {
+    "file": "04-laguna-oca.webp",
+    "title": "Laguna Oca",
+    "author": "Tencho",
+    "sourceTitle": "Formosa Laguna Oca.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Formosa_Laguna_Oca.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 238320,
+    "sha256": "a89233fee68becabef8da69816eba21746f3ab250b647d6bc1c3a6e2fb3c76c0"
+  },
+  {
+    "file": "05-banado.webp",
+    "title": "Bañado La Estrella",
+    "author": "Iro Bosero",
+    "sourceTitle": "Bañado La Estrella – Las Lomitas – Formosa 25.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ba%C3%B1ado_La_Estrella_%E2%80%93_Las_Lomitas_%E2%80%93_Formosa_25.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 168190,
+    "sha256": "62db9b864d72d4a594ec556924c0a3e2d38e873f470ebb56aa083dbec06cc1a4"
+  },
+  {
+    "file": "06-plaza.webp",
+    "title": "Plaza San Martín",
+    "author": "Iro Bosero",
+    "sourceTitle": "Plaza San Martín - Ciudad de Formosa 02.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaza_San_Mart%C3%ADn_-_Ciudad_de_Formosa_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": {
+      "es": "Adaptación: reencuadre 16:9, corrección de color y proyección 2,5D en Blender.",
+      "en": "Adapted: 16:9 framing, color correction and 2.5D projection in Blender."
+    },
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 241732,
+    "sha256": "649f022d16b4b94fbca0d5b540580abe257b62db8030d211571c1aa6e10c8809"
+  }
+]

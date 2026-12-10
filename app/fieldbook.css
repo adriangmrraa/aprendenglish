@@ -255,3 +255,155 @@ main .panel{margin:20px 0;padding:20px 0;border:0;border-block:1px solid var(--l
 .lab .lab-result strong{font-size:.72rem;display:block;line-height:1.12}
 .lab .lab-result .lab-requirement{display:block;font-size:.85rem;line-height:1.33;color:#fff2f3;margin-top:3px}
 .lab .lab-result ul{margin:3px 11px 11px 36px;padding-left:13px;font-size:.83rem;line-height:1.45}
+
+/* The front door is one scene, one button; the mission atlas opens on demand. */
+.quiet-home{min-height:clamp(410px,44vw,525px);margin-bottom:0;border-bottom:0}
+.quiet-home::before{
+ animation:quiet-drift 18s ease-in-out infinite alternate;
+ transform-origin:63% 57%;
+ background:
+   linear-gradient(90deg,#121018 0%,#121018c2 32%,#12101822 69%,transparent 100%),
+   linear-gradient(0deg,#121018 0%,#14111a32 32%,transparent 65%),
+   url('/formosa-v2/banado-foto.jpg') center 59%/cover;
+}
+.quiet-home .hero-copy{padding:clamp(32px,6.5vw,80px) clamp(21px,5vw,63px);padding-bottom:clamp(44px,6vw,77px);max-width:740px}
+.quiet-home h1{font-size:clamp(3.2rem,7.2vw,6rem);line-height:.93;letter-spacing:-.075em;margin:9px 0 13px}
+.quiet-home h1 .accent{letter-spacing:-.082em}
+.quiet-home .hero-copy p{margin-bottom:16px;max-width:32ch;line-height:1.42}
+.quiet-home .hero-copy .primary{border-radius:13px;min-height:48px;padding-inline:18px;box-shadow:0 3px 0 #66542c}
+.quiet-home .hero-copy .primary::after{content:"→";font-size:1em}
+.quiet-map-link{display:none}
+.home-place{position:absolute;right:14px;bottom:10px;display:flex;align-items:end;gap:6px;font:650 .63rem ui-monospace,monospace;color:#efe6d1;line-height:1.13}
+.home-place strong{letter-spacing:.08em}
+.home-place a{color:#f5eddb;text-underline-offset:2px}
+.home-atlas{border-top:1px solid #635869;border-bottom:1px solid #4a414e;margin:0;scroll-margin-top:82px}
+.home-atlas summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:10px 4px;min-height:59px;color:#fff5f1}
+.home-atlas summary::-webkit-details-marker{display:none}
+.home-atlas summary>span:first-child{display:grid;gap:3px}
+.home-atlas summary small{font:700 .62rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#c1b5c5}
+.home-atlas summary strong{font-size:1.12rem;font-weight:850}
+.atlas-count{display:flex;gap:8px;align-items:center;color:#e2d5e3;font:730 .77rem ui-monospace,monospace}
+.atlas-count b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#302739;color:#ffe482;font-size:1.12rem;transition:transform .23s var(--cut)}
+.home-atlas[open] .atlas-count b{transform:rotate(45deg)}
+.home-atlas[open] .home-route-tools,.home-atlas[open] .scene-grid{animation:quiz-arrive .32s var(--cut) both}
+.home-route-tools{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 10px}
+.home-route-tools .micro{border-radius:11px}
+.home-footer{display:flex;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;border-top:0;margin-top:10px;padding-top:2px;font-size:.78rem}
+.home-footer a{color:#f2df9c;text-underline-offset:3px}
+@keyframes quiet-drift{0%{transform:scale(1.015) translate3d(0,0,0)}100%{transform:scale(1.073) translate3d(-.5%,.4%,0)}}
+@media(max-width:580px){
+ .quiet-home{min-height:min(410px,max(309px,54svh))}
+ .quiet-home::before{background:linear-gradient(0deg,#141119 0%,#15111cdd 30%,#15111c2b 75%,#15111c12 100%),url('/formosa-v2/banado-foto.jpg') 59% 52%/cover}
+ .quiet-home .hero-copy{padding:14px 14px 39px}
+ .quiet-home h1{font-size:clamp(2.66rem,11vw,3.85rem);font-weight:900}
+ .quiet-home .hero-copy p{font-size:.92rem;margin-bottom:12px}
+ .home-place{right:9px;bottom:8px;font-size:.55rem}
+ .home-atlas .scene-card .muted{display:none}
+ .home-atlas .scene-card .scene-thumb{min-height:75px;max-height:96px}
+}
+
+/* A fixed viewport for the game only. Public editorial routes keep normal document scroll. */
+body:has(> #screen){height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+body:has(> #screen)>header{position:relative;grid-row:1;grid-column:1;z-index:5}
+body:has(> #screen)>#screen{grid-row:2;grid-column:1;height:100%;min-height:0;overflow:hidden;margin:0 auto;padding:10px 14px;overscroll-behavior:contain}
+body:has(> #screen)>nav{position:relative;grid-row:3;grid-column:1;inset:auto;padding:4px 7px max(5px,env(safe-area-inset-bottom));align-self:end}
+body:has(> #screen)>nav button{min-height:44px;padding-block:4px}
+body:has(> #screen)>#toast{bottom:66px}
+#screen[data-view="home"],#screen:has(> .quiet-home){display:flex;flex-direction:column}
+#screen:has(> .quiet-home)> .mango-link{flex:0 0 auto;min-height:42px;padding-block:4px}
+#screen:has(> .quiet-home)> .quiet-home{flex:1 1 auto;min-height:0}
+#screen:has(> .quiet-home)> .quiet-home .hero-copy{padding-bottom:clamp(23px,5vh,48px)}
+#screen .home-footer{flex:0 0 auto;margin:5px 0 0;padding-block:2px;min-height:22px;align-items:center}
+#screen .home-atlas{flex:0 0 auto}
+#screen .home-atlas summary{min-height:49px}
+#screen .home-atlas[open]{
+ position:absolute;z-index:3;left:14px;right:14px;bottom:31px;max-height:calc(100% - 78px);overflow:auto;overscroll-behavior:contain;
+ padding:0 9px 8px;border:1px solid #62566a;border-radius:15px;background:#191523f7;box-shadow:0 -14px 54px #0b0615aa
+}
+#screen .home-atlas[open] summary{position:sticky;top:0;background:#191523;z-index:1}
+#screen .home-atlas .scene-card .scene-thumb{min-height:73px;max-height:107px}
+#screen .home-atlas .scene-card .card-inner{padding-block:7px}
+#screen .home-atlas .scene-card .muted{display:none}
+body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+ height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr)
+}
+.quiz-stage .quiz-sheet{min-height:0;overflow:auto;padding:1px 4px 10px;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:8px}
+.quiz-stage .quiz-sheet :focus{scroll-margin:7px}
+body:has(> #screen)>#screen[data-view="quiz"]>.play:not(.quiz-stage),
+body:has(> #screen)>#screen:is([data-view="practical"],[data-view="words"],[data-view="flow"],[data-view="dict"],[data-view="boss"],[data-view="review"],[data-view="places"]){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:580px){
+ body:has(> #screen)>#screen{padding:5px 10px}
+ #screen .home-atlas[open]{left:10px;right:10px}
+ body:has(> #screen) .top{height:52px}
+ #screen .home-place{bottom:6px;right:7px}
+ #screen .home-atlas summary{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body:has(> #screen) .top{height:46px}
+ body:has(> #screen)>nav{padding-block:3px max(2px,env(safe-area-inset-bottom))}
+ body:has(> #screen)>nav button{min-height:39px}
+ body:has(> #screen)>#screen{padding:4px 12px}
+ #screen:has(> .quiet-home)> .mango-link{min-height:36px}
+ #screen:has(> .quiet-home)> .quiet-home .hero-copy{padding:12px 20px 19px}
+ .quiet-home h1{font-size:clamp(2rem,11vh,4rem);margin:3px 0 5px}
+ .quiet-home .hero-copy p{font-size:.83rem;margin-bottom:6px}
+ .quiet-home .hero-copy .primary{min-height:41px}
+ .home-place{font-size:.53rem}
+ #screen .home-atlas summary{min-height:40px}
+ #screen .home-footer{margin-top:0;min-height:16px}
+ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+   grid-template-columns:minmax(120px,.42fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+   grid-template-areas:"scenic progress" "scenic content";gap:0 14px;max-width:1090px
+ }
+ #screen[data-view="quiz"] .quiz-stage .env{grid-area:scenic;min-height:0;height:100%;margin:0;display:grid;align-items:end}
+ #screen[data-view="quiz"] .quiz-stage .env-copy{display:flex;flex-direction:column;align-items:start}
+ .quiz-stage .quiz-progress{grid-area:progress;margin-bottom:5px}
+ .quiz-stage .quiz-sheet{grid-area:content;padding:0 5px 6px}
+ .quiz-sheet h2{font-size:clamp(1.05rem,3.8vh,1.58rem);margin-bottom:5px}
+ #screen[data-view="quiz"] .quiz-options .opt{min-height:42px;padding-block:4px;font-size:.82rem}
+ .quiz-sheet .quiz-options{gap:4px;margin-bottom:4px}
+ .quiz-outcome{padding:8px 10px;gap:8px;margin-bottom:5px}
+ .quiz-confirmed-answer,.quiz-why{font-size:.78rem;line-height:1.32}
+ .quiz-confirmed-answer{margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){.quiet-home::before{animation:none!important;transform:none!important}}
+#screen[data-view="quiz"] .quiz-stage .env::before{background:
+  linear-gradient(90deg,#181320ba,#18132016 73%),
+  linear-gradient(0deg,#1a1427a0,#1a142700 85%),
+  var(--mission-render,var(--puzzle-photo)) center 56%/cover no-repeat #201929;
+  animation:field-camera .65s var(--cut) both}
+body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"progress" "scenic" "content" "gloss" "tools"
+}
+.quiz-stage>.quiz-progress{grid-area:progress}.quiz-stage>.env{grid-area:scenic}.quiz-stage>.quiz-sheet{grid-area:content}
+.quiz-stage>.quiz-side{grid-area:gloss;min-height:0;max-height:min(25dvh,160px);overflow:auto;padding-inline:4px}
+.quiz-stage>.quiz-nav{grid-area:tools;padding:3px 4px 0}
+.quiz-stage>.quiz-side summary{margin-bottom:0}
+.assist-attempts{font-size:.74rem;color:#ffdcbf;font-weight:750}
+.assisted-label{color:#ffe1a2!important;font-size:.84rem;font-weight:760}
+@media(orientation:landscape) and (min-width:620px) and (max-height:600px){
+ body:has(> #screen)>#screen{
+   padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))
+ }
+ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+  grid-template-columns:minmax(120px,.6fr) minmax(290px,2.3fr) minmax(108px,.59fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 9px;
+  grid-template-areas:"scenic progress gloss" "scenic content gloss" "tools content gloss"
+ }
+ .quiz-stage>.quiz-nav{display:grid;padding:0;gap:4px}
+ .quiz-stage>.quiz-nav button{width:100%;padding:4px 5px;min-height:40px;font-size:.73rem}
+ .quiz-stage>.quiz-side{max-height:100%;border-left:1px solid #4c4356;padding-left:8px;align-self:stretch}
+ .quiz-stage>.quiz-side .quiz-gloss summary{font-size:.74rem}
+ .quiz-stage>.quiz-side .terms{display:grid;gap:5px}
+ .quiz-stage>.quiz-side .terms button{font-size:.73rem;justify-content:start;text-align:left;padding-inline:6px;overflow-wrap:anywhere}
+ #screen:is([data-view="words"],[data-view="flow"]) .play{max-width:1050px}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .env{min-height:64px}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .env-copy p{display:none}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel:has(.puzzle-board){
+ display:grid;gap:5px 8px;grid-template-columns:minmax(110px,.85fr) minmax(200px,1.5fr) minmax(113px,.8fr);align-items:start;margin-top:5px;padding:8px
+ }
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel:has(.puzzle-board)>*{grid-column:1 / -1}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.puzzle-board{grid-column:2;grid-row:9;margin:0}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.words.bank{grid-column:1;grid-row:9;margin:0;padding:0}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance]){grid-column:3;grid-row:9;display:grid;gap:5px}
+ #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance])>button{font-size:.8rem;min-height:42px;padding:5px}
+}
