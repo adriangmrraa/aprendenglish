@@ -91,3 +91,5 @@ console.log('OK: six bilingual practical labs, outcome-based edge cases, feedbac
   }
   console.log('OK: hero remains below República Mango, stage only on view change, and no motion with reduced motion.');
 }
+
+assert.match(run("home()"),/Iro Bosero · CC BY-SA 4.0/);
