@@ -22,6 +22,7 @@ export function GameShell() {
     <nav id="nav" aria-label="Navegación"></nav>
     <dialog id="term" aria-labelledby="term-title"><div id="term-body"></div><button id="close-term" className="secondary" data-close>Cerrar</button></dialog>
     <div id="toast" role="status" aria-live="polite"></div>
+    <Script src="/motion.js" strategy="afterInteractive" />
     <Script src="/data.js" strategy="afterInteractive" onReady={()=>setLoaded(true)} />
     {loaded ? <Script src="/app.js" strategy="afterInteractive" /> : null}
     {loaded ? <Script src="/share-card.js" strategy="afterInteractive" /> : null}
