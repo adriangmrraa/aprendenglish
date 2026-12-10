@@ -41,3 +41,29 @@ assert(run("roleLab.length===7"));
 click({quiz:'0'});run('step=quiz[world].length;render()');assert.match(cell('#screen').innerHTML,/Share this mission/);
 console.log('OK: technical syllabus, deeper question bank, and access to sharing from the mission result.');
 
+assert.equal(run('practicalLabs.length'),6);
+assert(run(`practicalLabs.every(l=>l.rules.length===3&&l.rules.every(r=>r.cases.length>=2&&r.options.filter((_,option)=>r.cases.every(([input,expected])=>r.run(option,input)===expected)).length===1))`));
+const chooseLab=(i,value)=>events.change({target:{dataset:{labChoice:String(i)},value:String(value)}});
+assert.match(cell('#screen').innerHTML,/Practice lab/);
+click({practical:'0'});
+assert.match(cell('#screen').innerHTML,/A booking that does not lie/);
+assert.match(cell('#screen').innerHTML,/data-test-lab disabled/);
+chooseLab(0,1);chooseLab(1,0);chooseLab(2,0);
+run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));page='home';restore();render()");
+assert.equal(run('page'),'practical');assert.equal(run('practicalRecord(0).picks.join()'),'1,0,0');
+click({testLab:''});assert.match(cell('#screen').innerHTML,/2\/3 requirements met/);assert.match(cell('#screen').innerHTML,/Schedule rejected the slot → Confirmation sent · Does not meet requirement/);
+click({},'switch');assert.match(cell('#screen').innerHTML,/2\/3 requisitos cumplidos/);
+chooseLab(1,2);click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
+assert.equal(run('practicalRecord(0).attempts'),2);assert.equal(run('practicalRecord(0).passed'),true);
+const activityAfterLab=run('Object.values(s.activity).reduce((a,b)=>a+b,0)');
+click({testLab:''});assert.equal(run('Object.values(s.activity).reduce((a,b)=>a+b,0)'),activityAfterLab);
+click({clearLab:''});assert.equal(run('practicalRecord(0).picks.length'),0);assert.equal(run('practicalRecord(0).passed'),true);
+click({resumeQuiz:''});assert.match(cell('#screen').innerHTML,/Compartir esta misión/);
+assert.match(cell('#screen').innerHTML,/Caso práctico ✓/);
+for(let i=1;i<6;i++){
+ click({quiz:String(i)});assert.match(cell('#screen').innerHTML,/Caso práctico/);
+ click({practical:String(i)});assert.match(cell('#screen').innerHTML,/Requisitos del negocio/);
+ let picks=run(`practicalLabs[${i}].rules.map(r=>r.options.findIndex((_,n)=>r.cases.every(([input,wanted])=>r.run(n,input)===wanted)))`);
+ picks.forEach((n,k)=>chooseLab(k,n));click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
+}
+console.log('OK: six bilingual practical labs, outcome-based edge cases, feedback, retry, draft restoration and non-duplicated completion.');
