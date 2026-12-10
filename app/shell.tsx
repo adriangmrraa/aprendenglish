@@ -11,6 +11,11 @@ export function GameShell() {
       <div className="topright"><span className="score" id="score"></span><button className="switch" id="switch" type="button" aria-label="Cambiar a ruta para aprender español">Inglés ⇄ Español</button></div>
     </div></header>
     <main id="screen" tabIndex={-1}>
+      <a className="mango-link" href="https://zerojsx.com/republica-mango/juego/index.html" target="_blank" rel="noopener noreferrer" aria-label="Jugar República Mango, de Zerojsx (abre en otra pestaña)">
+        <span className="mango-icon" aria-hidden="true">✦</span>
+        <span className="mango-label"><strong>República Mango</strong><small>Juego formoseño de Zerojsx</small></span>
+        <span className="mango-cta" aria-hidden="true">Jugar ↗</span>
+      </a>
       <section className="hero"><div className="hero-copy"><div className="eyebrow">Laboratorio bilingüe · Formosa.dev</div><h1>Entrená como <span className="accent">agente.</span></h1><p>Misiones, flujos y práctica de inglés y español.</p></div><div className="hero-art" aria-hidden="true"><img src="/fox.webp" alt="" width={460} height={300}/></div></section>
       <noscript>Activá JavaScript para jugar. Enable JavaScript to play.</noscript>
     </main>

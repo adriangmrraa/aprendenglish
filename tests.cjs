@@ -3,6 +3,13 @@ const cells=new Map(),events={};const cell=k=>{if(!cells.has(k))cells.set(k,{inn
 const stored={};const c=vm.createContext({console,document:{querySelector:cell,documentElement:{},addEventListener:(k,f)=>events[k]=f},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},window:{scrollTo(){}},requestAnimationFrame:f=>f(),setTimeout:()=>0,clearTimeout(){}});const run=code=>vm.runInContext(code,c);
 for(const name of ['data.js','app.js'])run(fs.readFileSync('public/'+name,'utf8'));
 assert.match(cell('#screen').innerHTML,/Mapa de entrenamiento/);
+const mangoHome=cell('#screen').innerHTML;
+assert.match(mangoHome,/href="https:\/\/zerojsx\.com\/republica-mango\/juego\/index\.html" target="_blank" rel="noopener noreferrer"/);
+assert(mangoHome.indexOf('class="mango-link"')<mangoHome.indexOf('class="hero hero-world"'));
+run("s.lang='es';render()");
+assert.match(cell('#screen').innerHTML,/A Formosa game by Zerojsx/);
+run("s.lang='en';render()");
+
 assert.equal(run('quiz.flat().length'),24);assert.equal(run('phrases.length'),10);assert.equal(run('new Set(glossary.map(g=>g[0])).size'),run('glossary.length'));assert(run('quiz.flat().every(q=>q[2].length===3&&q[3]>=0&&q[3]<3&&q[6].every(t=>glossary.some(g=>g[0]===t)))'));
 const click=(dataset,id='')=>events.click({target:{closest:()=>({dataset,id,focus(){}})}});
 click({quiz:'0'});click({choose:'2'});assert.match(cell('#screen').innerHTML,/Probá otra vez/);assert.equal(run('xp()'),0);click({choose:'0'});assert.equal(run('xp()'),20);click({next:''});assert.equal(run('step'),1);
@@ -33,3 +40,4 @@ assert(run("quiz[0][0][0].includes('Kiboo') && quiz[3][0][4].includes('Lambda')"
 assert(run("roleLab.length===7"));
 click({quiz:'0'});run('step=quiz[world].length;render()');assert.match(cell('#screen').innerHTML,/Share this mission/);
 console.log('OK: technical syllabus, deeper question bank, and access to sharing from the mission result.');
+
