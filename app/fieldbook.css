@@ -303,12 +303,12 @@ main .panel{margin:20px 0;padding:20px 0;border:0;border-block:1px solid var(--l
 }
 
 /* A fixed viewport for the game only. Public editorial routes keep normal document scroll. */
-body:has(> #screen){height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-body:has(> #screen)>header{position:relative;grid-row:1;grid-column:1;z-index:5}
-body:has(> #screen)>#screen{grid-row:2;grid-column:1;height:100%;min-height:0;overflow:hidden;margin:0 auto;padding:10px 14px;overscroll-behavior:contain}
-body:has(> #screen)>nav{position:relative;grid-row:3;grid-column:1;inset:auto;padding:4px 7px max(5px,env(safe-area-inset-bottom));align-self:end}
-body:has(> #screen)>nav button{min-height:44px;padding-block:4px}
-body:has(> #screen)>#toast{bottom:66px}
+.game-frame{height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.game-frame>header{position:relative;grid-row:1;grid-column:1;z-index:5}
+.game-frame>#screen{grid-row:2;grid-column:1;height:100%;min-height:0;overflow:hidden;margin:0 auto;padding:10px 14px;overscroll-behavior:contain}
+.game-frame>nav{position:relative;grid-row:3;grid-column:1;inset:auto;padding:4px 7px max(5px,env(safe-area-inset-bottom));align-self:end}
+.game-frame>nav button{min-height:44px;padding-block:4px}
+.game-frame>#toast{bottom:66px}
 #screen[data-view="home"],#screen:has(> .quiet-home){display:flex;flex-direction:column}
 #screen:has(> .quiet-home)> .mango-link{flex:0 0 auto;min-height:42px;padding-block:4px}
 #screen:has(> .quiet-home)> .quiet-home{flex:1 1 auto;min-height:0}
@@ -324,25 +324,25 @@ body:has(> #screen)>#toast{bottom:66px}
 #screen .home-atlas .scene-card .scene-thumb{min-height:73px;max-height:107px}
 #screen .home-atlas .scene-card .card-inner{padding-block:7px}
 #screen .home-atlas .scene-card .muted{display:none}
-body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+.game-frame>#screen[data-view="quiz"]>.quiz-stage{
  height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr)
 }
 .quiz-stage .quiz-sheet{min-height:0;overflow:auto;padding:1px 4px 10px;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:8px}
 .quiz-stage .quiz-sheet :focus{scroll-margin:7px}
-body:has(> #screen)>#screen[data-view="quiz"]>.play:not(.quiz-stage),
-body:has(> #screen)>#screen:is([data-view="practical"],[data-view="words"],[data-view="flow"],[data-view="dict"],[data-view="boss"],[data-view="review"],[data-view="places"]){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.game-frame>#screen[data-view="quiz"]>.play:not(.quiz-stage),
+.game-frame>#screen:is([data-view="practical"],[data-view="words"],[data-view="flow"],[data-view="dict"],[data-view="boss"],[data-view="review"],[data-view="places"]){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 @media(max-width:580px){
- body:has(> #screen)>#screen{padding:5px 10px}
+ .game-frame>#screen{padding:5px 10px}
  #screen .home-atlas[open]{left:10px;right:10px}
- body:has(> #screen) .top{height:52px}
+ .game-frame .top{height:52px}
  #screen .home-place{bottom:6px;right:7px}
  #screen .home-atlas summary{min-height:44px}
 }
 @media(orientation:landscape) and (max-height:600px){
- body:has(> #screen) .top{height:46px}
- body:has(> #screen)>nav{padding-block:3px max(2px,env(safe-area-inset-bottom))}
- body:has(> #screen)>nav button{min-height:39px}
- body:has(> #screen)>#screen{padding:4px 12px}
+ .game-frame .top{height:46px}
+ .game-frame>nav{padding-block:3px max(2px,env(safe-area-inset-bottom))}
+ .game-frame>nav button{min-height:39px}
+ .game-frame>#screen{padding:4px 12px}
  #screen:has(> .quiet-home)> .mango-link{min-height:36px}
  #screen:has(> .quiet-home)> .quiet-home .hero-copy{padding:12px 20px 19px}
  .quiet-home h1{font-size:clamp(2rem,11vh,4rem);margin:3px 0 5px}
@@ -351,7 +351,7 @@ body:has(> #screen)>#screen:is([data-view="practical"],[data-view="words"],[data
  .home-place{font-size:.53rem}
  #screen .home-atlas summary{min-height:40px}
  #screen .home-footer{margin-top:0;min-height:16px}
- body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+ .game-frame>#screen[data-view="quiz"]>.quiz-stage{
    grid-template-columns:minmax(120px,.42fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
    grid-template-areas:"scenic progress" "scenic content";gap:0 14px;max-width:1090px
  }
@@ -372,7 +372,7 @@ body:has(> #screen)>#screen:is([data-view="practical"],[data-view="words"],[data
   linear-gradient(0deg,#1a1427a0,#1a142700 85%),
   var(--mission-render,var(--puzzle-photo)) center 56%/cover no-repeat #201929;
   animation:field-camera .65s var(--cut) both}
-body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+.game-frame>#screen[data-view="quiz"]>.quiz-stage{
   grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"progress" "scenic" "content" "gloss" "tools"
 }
 .quiz-stage>.quiz-progress{grid-area:progress}.quiz-stage>.env{grid-area:scenic}.quiz-stage>.quiz-sheet{grid-area:content}
@@ -382,10 +382,10 @@ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
 .assist-attempts{font-size:.74rem;color:#ffdcbf;font-weight:750}
 .assisted-label{color:#ffe1a2!important;font-size:.84rem;font-weight:760}
 @media(orientation:landscape) and (min-width:620px) and (max-height:600px), (orientation:landscape) and (min-width:1050px){
- body:has(> #screen)>#screen{
+ .game-frame>#screen{
    padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))
  }
- body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
+ .game-frame>#screen[data-view="quiz"]>.quiz-stage{
   grid-template-columns:minmax(120px,.6fr) minmax(290px,2.3fr) minmax(108px,.59fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 9px;
   grid-template-areas:"scenic progress gloss" "scenic content gloss" "tools content gloss"
  }
@@ -408,19 +408,125 @@ body:has(> #screen)>#screen[data-view="quiz"]>.quiz-stage{
  #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance]){grid-column:3;grid-row:9;display:grid;gap:5px}
  #screen:is([data-view="words"],[data-view="flow"]) .play .panel>.actions:has([data-check],[data-retry-solution],[data-next-assistance])>button{font-size:.8rem;min-height:42px;padding:5px}
 }
-body:has(> #screen)>#term[open]{
+.game-frame>#term[open]{
  position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%);
  display:flex;flex-direction:column;max-height:min(620px,calc(100dvh - 34px));overflow:hidden
 }
-body:has(> #screen)>#term[open]>#term-body{min-height:0;overflow:auto;overscroll-behavior:contain}
-body:has(> #screen)>#term[open]>#close-term{flex:0 0 auto;min-height:44px;margin-top:9px;align-self:end}
-html:has(> body > #screen){max-width:100%;overflow:hidden;overscroll-behavior:none}
-body:has(> #screen){width:100%;max-width:100vw;grid-template-columns:minmax(0,1fr)}
-body:has(> #screen) > :is(header,nav,#screen){min-width:0;max-width:100%;overflow-wrap:anywhere}
-body:has(> #screen) > nav button{min-width:0;max-width:20%;overflow-wrap:normal}
-body:has(> #screen) .quiz-stage,body:has(> #screen) .quiz-sheet{min-width:0;max-width:100%}
-body:has(> #screen)>#term[open]{width:min(540px,calc(100dvw - 26px));max-width:calc(100dvw - 26px)}
+.game-frame>#term[open]>#term-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+.game-frame>#term[open]>#close-term{flex:0 0 auto;min-height:44px;margin-top:9px;align-self:end}
+html:has(.game-frame){max-width:100%;overflow:hidden;overscroll-behavior:none}
+.game-frame{width:100%;max-width:100vw;grid-template-columns:minmax(0,1fr)}
+.game-frame > :is(header,nav,#screen){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.game-frame > nav button{min-width:0;max-width:20%;overflow-wrap:normal}
+.game-frame .quiz-stage,.game-frame .quiz-sheet{min-width:0;max-width:100%}
+.game-frame>#term[open]{width:min(540px,calc(100dvw - 26px));max-width:calc(100dvw - 26px)}
 #screen[data-view="quiz"] .quiz-stage:has(.quiz-outcome) .env::after{
  box-shadow:inset 0 0 50px #f3bd633b;animation:quiz-scene-glow .65s ease-out both
 }
 @keyframes quiz-scene-glow{from{opacity:.18}to{opacity:1}}
+
+/* Game-first mission selection. Inactive scenery is removed, not stacked underneath. */
+#screen[data-view="home"]{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#screen[data-view="home"]>.mango-link{flex:0 0 auto;min-height:42px;padding-block:3px}
+.game-home-stage{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative}
+.game-home-stage[data-mode="selector"]{display:block}
+.game-home-stage>.quiet-home{height:100%;min-height:0}
+.game-home-stage>.quiet-home .hero-copy{padding-bottom:clamp(26px,5vh,57px)}
+.mission-preview{display:grid;grid-template-columns:auto 1fr 30px;align-items:center;gap:13px;text-align:left;min-height:56px;margin:0;border:0;border-block:1px solid #56495a;background:#18151e;padding:6px 8px;color:#fff7f0;flex:0 0 auto}
+.mission-preview:hover{background:#242030}
+.mission-preview-art{display:flex;align-items:center;padding:0 3px;pointer-events:none}
+.mission-preview-art img{display:block;width:36px;height:32px;object-fit:cover;border-radius:5px;border:1px solid #dfc092;background:#2a2130;box-shadow:0 2px 8px #0d0911;transform:rotate(-7deg)}
+.mission-preview-art img+img{margin-left:-9px;transform:rotate(4deg)}
+.mission-preview-art img:last-child{transform:rotate(9deg)}
+.mission-preview-label{display:grid;gap:2px}
+.mission-preview-label small,.mission-picker-top span{font:700 .65rem ui-monospace,monospace;letter-spacing:.12em;color:#cfbfcf}
+.mission-preview-label strong{font-size:.99rem;line-height:1.1}
+.mission-preview-arrow{display:grid;place-items:center;background:#312638;color:#fce17e;border-radius:50%;width:28px;height:28px;font-weight:900}
+.home-footer-action{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:#f2df9c;font-size:inherit}
+.game-home-stage .mission-picker{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 0 5px;overflow:hidden;position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;background:
+ radial-gradient(ellipse at 50% 55%,#3a2b44 0%,#211727 45%,#15121a 79%);}
+.mission-picker::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.48;background:repeating-linear-gradient(0deg,#f6dbf006 0 1px,transparent 1px 4px)}
+.mission-picker-top{display:flex;align-items:center;justify-content:space-between;gap:9px;padding-inline:12px;margin-bottom:5px}
+.mission-picker-top h1{font-size:clamp(1.45rem,5.5vw,3.15rem);font-weight:880;letter-spacing:-.05em;line-height:.98;margin:4px 0 3px}
+.mission-picker-back,.mission-arrow{border:1px solid #7b687f;background:#231a2c;color:#ffe587;min-height:44px;border-radius:12px;font-weight:760;padding:6px 11px;white-space:nowrap}
+.mission-picker-back:hover,.mission-arrow:hover{background:#34253e;border-color:#e5c188}
+.mission-stage{position:relative;overflow:hidden;min-width:0;min-height:0;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.mission-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,#17121de6 0%,transparent 13%,transparent 87%,#17121de6 100%)}
+.mission-slide{position:absolute;inset:50% auto auto 50%;width:min(62%,475px);height:clamp(80px,88%,410px);min-height:0;overflow:hidden;border:1px solid #927771;background:#291f31;border-radius:17px;padding:0;box-shadow:0 15px 40px #08060ecc;text-align:left;color:#fff7f0;transform:translate(-50%,-50%);touch-action:pan-y pinch-zoom}
+.mission-slide img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mission-slide::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#120e1bed 0%,#150f1ac0 21%,#14101815 61%,transparent);pointer-events:none}
+.mission-slide[data-mission-slide="active"]{z-index:2;border-color:#e9c77f}
+.mission-slide[data-mission-slide="prev"],.mission-slide[data-mission-slide="next"]{z-index:1;filter:blur(.75px) saturate(.74);opacity:.65}
+.mission-slide[data-mission-slide="prev"]{transform:translate(-107%,-50%) scale(.77)}
+.mission-slide[data-mission-slide="next"]{transform:translate(7%,-50%) scale(.77)}
+.mission-slide:not([data-mission-slide="active"]) .mission-slide-copy{visibility:hidden}
+.mission-slide-copy{position:absolute;bottom:0;left:0;right:0;display:grid;gap:4px;padding:10px 12px 13px;pointer-events:none}
+.mission-slide-copy .mission-num{font:750 .68rem ui-monospace,monospace;letter-spacing:.11em;color:#ffe494}
+.mission-slide-copy strong{font-size:clamp(1.06rem,4.8vw,2.1rem);line-height:1.02;letter-spacing:-.038em;text-wrap:balance}
+.mission-slide-copy small{font-size:clamp(.72rem,2vw,.98rem);line-height:1.15;color:#f0e3eb}
+.mission-picker[data-direction="1"] [data-mission-slide="active"]{animation:mission-in-right .33s var(--cut) both}
+.mission-picker[data-direction="-1"] [data-mission-slide="active"]{animation:mission-in-left .33s var(--cut) both}
+@keyframes mission-in-right{from{opacity:.55;transform:translate(-38%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes mission-in-left{from{opacity:.55;transform:translate(-62%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.mission-dock{display:grid;grid-template-columns:44px 1fr 44px;gap:9px;align-items:center;justify-self:center;width:min(100%,420px);padding:1px 10px 0}
+.mission-arrow{width:44px;padding:0;font-size:1.2rem;line-height:1}
+.mission-select-meta{display:grid;justify-items:center;min-width:0;gap:0}
+.mission-dots{display:flex;justify-content:center;width:100%;gap:0}
+.mission-dot{display:grid;width:min(12%,33px);min-width:21px;min-height:44px;place-items:center;background:none;border:0;padding:0}
+.mission-dot span{width:7px;height:7px;border-radius:8px;background:#99879d}
+.mission-dot[aria-current="true"] span{width:13px;background:#ffe486}
+.mission-count{font:750 .64rem ui-monospace,monospace;color:#e7d6e3;margin-top:-8px;padding-bottom:3px;letter-spacing:.1em}
+.sr-mission{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(orientation:landscape){
+ .mission-picker-top{padding-inline:15px}
+ .mission-slide{width:min(45%,620px);height:min(89%,385px)}
+ .mission-slide[data-mission-slide="prev"]{transform:translate(-115%,-50%) scale(.76)}
+ .mission-slide[data-mission-slide="next"]{transform:translate(15%,-50%) scale(.76)}
+}
+@media(orientation:landscape) and (max-height:590px){
+ .game-home-stage .mission-picker{padding-top:4px;padding-bottom:2px}
+ .mission-picker-top h1{font-size:1.44rem;margin:1px 0}
+ .mission-picker-top span{font-size:.55rem}
+ .mission-picker-back{min-height:40px}
+ .mission-slide{height:94%;width:min(42%,440px)}
+ .mission-slide-copy{padding:8px 11px}
+ .mission-slide-copy strong{font-size:clamp(1rem,3.9vh,1.5rem)}
+ .mission-preview{min-height:38px;padding-block:3px}
+ .mission-preview-art img{height:24px}
+ .mission-preview-label small{display:none}
+ .game-home-stage>.quiet-home .hero-copy{padding-bottom:21px}
+}
+@media(prefers-reduced-motion:reduce){.mission-slide{animation:none!important}}
+/* Fit the visible Safari viewport, including configurations with two browser bars. */
+.game-frame{position:fixed;inset:0 0 auto;height:100vh;height:var(--game-height,100svh);max-height:100dvh;
+ padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);background:#15121a;overflow:hidden;isolation:isolate}
+.game-frame:fullscreen{inset:0;height:100%;max-height:none}
+.game-frame>#screen[data-view="home"]{padding-block:4px}
+.game-frame>#screen[data-view="home"] .quiet-home h1{overflow-wrap:normal}
+.game-frame[data-tight="true"] .top{height:41px}
+.game-frame[data-tight="true"] .brand img{width:31px;height:31px}
+.game-frame[data-tight="true"] .topright button{min-height:34px;padding-block:2px}
+.game-frame[data-tight="true"] .topright button:focus-visible{outline-offset:1px}
+.game-frame[data-tight="true"]>nav{padding-block:2px max(2px,env(safe-area-inset-bottom))}
+.game-frame[data-tight="true"]>nav button{min-height:35px;font-size:.69rem;padding-block:2px}
+.game-frame[data-tight="true"]>nav button span{font-size:.9rem}
+.game-frame[data-tight="true"]>#screen[data-view="home"]>.mango-link{min-height:31px}
+.game-frame[data-tight="true"] .home-footer{margin:1px 0 0;min-height:15px;font-size:.68rem}
+.game-frame[data-tight="true"] .mission-picker{padding-top:2px}
+.game-frame[data-tight="true"] .mission-picker-top h1{font-size:1.25rem}
+.game-frame[data-tight="true"] .mission-picker-top span{display:none}
+.game-frame[data-tight="true"] .mission-picker-back{min-height:34px;padding-block:2px}
+.game-frame[data-tight="true"] .mission-dot{min-height:34px}
+.game-frame[data-tight="true"] .mission-arrow{min-height:38px}
+.game-frame[data-tight="true"] .mission-slide-copy strong{font-size:.98rem}
+.game-frame[data-tight="true"] .mission-slide-copy small{font-size:.68rem}
+.game-frame[data-tight="true"] .game-home-stage>.quiet-home .hero-copy{padding:7px 17px 14px}
+.game-frame[data-tight="true"] .quiet-home h1{font-size:clamp(1.68rem,9vh,2.65rem)}
+.game-frame[data-tight="true"] .quiet-home .hero-copy p{margin:0 0 5px}
+.game-frame[data-tight="true"] .quiet-home .hero-copy .primary{min-height:37px}
+@media(orientation:landscape) and (max-height:330px){
+ .game-frame .top{height:40px}
+ .game-frame>nav button{min-height:35px}
+ .game-frame .quiet-home h1{font-size:1.8rem}
+ .game-frame .game-home-stage>.quiet-home .hero-copy{padding-block:5px 13px}
+}
