@@ -67,3 +67,27 @@ for(let i=1;i<6;i++){
  picks.forEach((n,k)=>chooseLab(k,n));click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
 }
 console.log('OK: six bilingual practical labs, outcome-based edge cases, feedback, retry, draft restoration and non-duplicated completion.');
+{
+  const CSS=fs.readFileSync('app/fieldbook.css','utf8');
+  const shell=fs.readFileSync('app/shell.tsx','utf8');
+  assert.match(CSS,/prefers-reduced-motion:reduce/);
+  assert.match(shell,/src="\/motion.js"/);
+  assert.match(run('home()'),/class="hero-art field-coordinates"/);
+  assert(run('home().indexOf("mango-link") < home().indexOf("hero hero-world")'));
+  const motion=fs.readFileSync('public/motion.js','utf8');
+  for (const reduced of [true,false]) {
+    let animated=0,observed=0,handlers={};
+    const target={dataset:{},matches:()=>false,animate(){animated++;return {cancel(){},addEventListener(){}}}};
+    const hero={classList:{remove(){}},addEventListener(name,fn){handlers[name]=fn},querySelectorAll(){return [target]}};
+    const root={querySelector(q){return q==='.hero-world'?hero:null},querySelectorAll(){return [target]}};
+    const window={matchMedia(q){return {matches:q.includes('reduce')?reduced:true,addEventListener(){}}},addEventListener(){},IntersectionObserver:true};
+    const IntersectionObserver=class{constructor(cb){this.cb=cb} observe(t){observed++;this.cb([{target:t,isIntersecting:true}])} unobserve(){} disconnect(){}};
+    vm.runInNewContext(motion,{window,document:{querySelector:()=>root},IntersectionObserver});
+    assert.equal(animated,reduced?0:2);
+    assert.equal(observed,reduced?0:1);
+    assert.equal(typeof handlers.pointermove,'function');
+    window.LapachoMotion.sync(root,'home');
+    assert.equal(animated,reduced?0:2);
+  }
+  console.log('OK: hero remains below República Mango, stage only on view change, and no motion with reduced motion.');
+}
