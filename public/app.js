@@ -34,7 +34,8 @@ function clamp(n,low,high){return Number.isInteger(n)&&n>=low&&n<=high?n:low;}
 const en=()=>s.lang==='en', L=(a,b)=>en()?a:b, side=()=>en()?0:1;
 let page='home',world=0,step=0,picked=null,quizMode='mission',sequenceScope='general',hat=0,seq=[],pool=[],revealed=false,won=false,misses=0,msg='',filter='',savedTimer,listen=false;
 const pct=(a,b)=>Math.round(a*100/b);
-const xp=()=>(Object.keys(s.answered).length+oldSolved())*20+Object.keys(s.phrased).length*15+Object.keys(s.flow).length*25;
+const practicalXP=15;
+const xp=()=>(Object.keys(s.answered).length+oldSolved())*20+Object.keys(s.phrased).length*15+Object.keys(s.flow).length*25+practicalSolvedTotal()*practicalXP;
 const count=w=>quiz[w].filter((_,i)=>s.answered[w+'-'+i]).length;
 const quizHelp=(w=world,n=step)=>'q:'+w+'-'+n;
 const quizTraversed=(w,n)=>!!s.answered[w+'-'+n]||learned(quizHelp(w,n));
@@ -45,7 +46,7 @@ function missionCursor(w){independentPractice=null;world=w;step=nextPending(w);p
 const keyP=(i=hat)=>s.lang+'-'+i;
 const phraseHelp=(i=hat)=>'p:'+keyP(i);
 const flowHelp=(i=hat)=>'f:'+i;
-const caseHelp=(w=world)=>'lab:'+w;
+const caseHelp=(w=world,c=caseCursor)=>'lab:'+caseRecordKey(w,c);
 const sequenceKey=(i=hat)=>page==='flow'?flowHelp(i):phraseHelp(i);
 const sequenceSolved=(i=hat)=>page==='flow'?!!s.flow['flow-'+i]:!!s.phrased[keyP(i)];
 const sequenceTraversed=(i=hat)=>sequenceSolved(i)||learned(sequenceKey(i));
@@ -60,7 +61,7 @@ function clockToast(t){$('#toast').textContent=t;clearTimeout(savedTimer);savedT
 function speak(text,slow=false){if(!('speechSynthesis' in window)){clockToast(L('El audio no está disponible en este navegador. Usá la guía escrita.','Audio is not available in this browser. Use the written guide.'));return} speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=en()?'en-US':'es-AR';const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.replace('_','-')===u.lang)||voices.find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=slow?.72:.96;u.onerror=ev=>{if(!['interrupted','canceled'].includes(ev.error))clockToast(L('No se pudo reproducir. La guía fonética sigue disponible.','Audio could not play. Use the phonetic guide.'))};speechSynthesis.speak(u)}
 function mark(k,ok){const r=s.review[k]||{n:0,d:0};if(ok){const days=[1,3,7,14];r.d=Date.now()+86400000*days[Math.min(r.n,3)];r.n++}else{r.d=0;r.n=0}s.review[k]=r}
 function labelHead(){document.documentElement.lang=en()?'es-AR':'en';$('#score').textContent=xp()+' XP';const toggle=$('#switch');toggle.innerHTML=en()?'EN <span aria-hidden="true">⇄</span> <b>ES</b>':'ES <span aria-hidden="true">⇄</span> <b>EN</b>';toggle.setAttribute('aria-label',L('Cambiar a ruta para aprender español','Switch to the English-learning route'));toggle.title=toggle.getAttribute('aria-label');$('#skip').textContent=L('Saltar al juego','Skip to the game');$('#nav').setAttribute('aria-label',L('Navegación','Navigation'));$('#close-term').textContent=L('Cerrar','Close');const tabs=[['home','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>',L('Inicio','Home')],['words','◐',L('Idiomas','Languages')],['flow','⌘',L('Operación','Operations')],['dict','▤',L('Glosario','Glossary')],['boss','✦',L('Entrevista','Interview')]];$('#nav').innerHTML=tabs.map(([id,icon,title])=>B('<span aria-hidden="true">'+icon+'</span>'+title,'data-view="'+id+'"'+((page===id||(page==='quiz'&&id==='home'))?' aria-current="page"':''),'navbtn')).join('')}
-function render(focus=false){labelHead();if(root.dataset)root.dataset.view=page;root.innerHTML=({home,quiz:game,words,flow,dict,boss,review,places:fieldGuide,practical:practicalScreen})[page]();if(page==='dict'){const input=$('#search');input.value=filter;dictList();}s.resume={page,world,step,picked,quizMode,sequenceScope,independentPractice,hat,seq,pool,revealed,won,misses,msg,scenario};persist();window.LapachoAchievement?.observe(s);window.LapachoMotion?.sync(root,page);if(focus){window.scrollTo(0,0);root.focus({preventScroll:true})}}
+function render(focus=false){labelHead();if(root.dataset)root.dataset.view=page;root.innerHTML=({home,quiz:game,words,flow,dict,boss,review,places:fieldGuide,practical:practicalScreen,'practical-list':practicalList})[page]();if(page==='dict'){const input=$('#search');input.value=filter;dictList();}s.resume={page,world,caseCursor,step,picked,quizMode,sequenceScope,independentPractice,hat,seq,pool,revealed,won,misses,msg,scenario};persist();window.LapachoAchievement?.observe(s);window.LapachoMotion?.sync(root,page);if(focus){window.scrollTo(0,0);root.focus({preventScroll:true})}}
 function go(p){independentPractice=null;solutionPreview=false;page=p;filter='';if(p==='words'||p==='flow'){sequenceScope='general';hat=firstSequencePending();openSequence(hat)}render(true)}
 function shot(p){return missionImage(p)}
 function missionImage(p){return '/formosa-realism/'+p.art}
@@ -102,7 +103,7 @@ function missionCarousel(){
  '<div class="mission-stage" data-mission-track>'+
  [-1,1,0].map(offset=>{
   const i=wrapMission(n+offset),[id,,es,enLabel]=worlds[i],p=places[i],active=offset===0;
-  return '<button type="button" data-mission-slide="'+(active?'active':offset<0?'prev':'next')+'" data-quiz="'+i+'" class="mission-slide" aria-label="'+safe(L('Jugar misión ','Play mission ')+id+': '+L(es,enLabel))+'" '+(active?'data-mission-active aria-current="true"':'tabindex="-1"')+'><img src="'+missionImage(p)+'" alt="" width="1280" height="720" draggable="false"><span class="mission-slide-copy"><span class="mission-num">'+L('MISIÓN','MISSION')+' '+id+'</span><strong>'+safe(L(es,enLabel))+'</strong><small>'+safe(p.title)+'</small></span></button>'
+  return '<button type="button" data-mission-slide="'+(active?'active':offset<0?'prev':'next')+'" data-quiz="'+i+'" class="mission-slide" aria-label="'+safe(L('Jugar misión ','Play mission ')+id+': '+L(es,enLabel))+'" '+(active?'data-mission-active aria-current="true"':'tabindex="-1"')+'><img src="'+missionImage(p)+'" alt="" width="1280" height="720" draggable="false"><span class="mission-slide-copy"><span class="mission-num">'+L('MISIÓN','MISSION')+' '+id+'</span><strong>'+safe(L(es,enLabel))+'</strong><small>'+safe(p.title)+(active?' · '+practicalSolved(i)+'/'+practicalBank[i].length+' '+L('casos','labs'):'')+'</small></span></button>'
  }).join('')+'</div>'+
  '<div class="mission-dock">'+B('<span aria-hidden="true">←</span>','data-mission-step="-1" aria-label="'+L('Misión anterior','Previous mission')+'"','mission-arrow')+
  '<div class="mission-select-meta"><span class="sr-mission" aria-live="polite">'+safe(missionTitle)+' · '+(n+1)+' / '+worlds.length+'</span><div class="mission-dots">'+worlds.map(([id,,es,enLabel],i)=>B('<span aria-hidden="true"></span>','data-mission-index="'+i+'" aria-label="'+safe(L('Mostrar misión ','Show mission ')+id+': '+L(es,enLabel))+'"'+(i===n?' aria-current="true"':''),'mission-dot')).join('')+'</div><span class="mission-count" aria-hidden="true">'+worldData[0]+' / '+String(worlds.length).padStart(2,'0')+'</span></div>'+
@@ -121,19 +122,49 @@ function home(){
  '<button type="button" class="mission-preview" data-mission-open aria-label="'+L('Ver misiones','View missions')+'"><span class="mission-preview-art" aria-hidden="true">'+[0,1,2].map((v)=>'<img src="'+missionImage(places[wrapMission(previewIndex+v)])+'" alt="" width="1280" height="720" decoding="async">').join('')+'</span><span class="mission-preview-label"><small>'+L('EL RECORRIDO','THE ROUTE')+'</small><strong>'+L('Ver misiones','View missions')+'</strong></span><span class="mission-preview-arrow" aria-hidden="true">→</span></button>')+'</div>'+
  '<div class="footer home-footer"><a href="/sobre-lapacho">'+L('Qué es Lapacho Lab','About Lapacho Lab')+'</a>'+B(L('Pantalla completa','Full screen'),'data-fullscreen','home-footer-action')+(missionSelector?'<button type="button" class="home-footer-action" data-view="places">'+L('Fotos y lugares','Places and photos')+'</button><button type="button" class="home-footer-action" data-view="review">'+L('Repasar','Review')+'</button>':'')+'<a href="/formosa-realism/credits.json" target="_blank" rel="noopener noreferrer">'+L('Créditos','Credits')+'</a></div>';
 }
-function practicalRecord(w){
- const r=s.practical[w];if(r&&typeof r==='object'&&Array.isArray(r.picks)&&Number.isInteger(r.attempts)&&r.attempts>=0)return r;
- return (s.practical[w]={picks:[],attempts:0,tested:false,passed:false});
+let caseCursor=0;
+const practicalBank=practicalLabs.map((original,w)=>[original,...((w<3?(typeof extraPracticalA==='undefined'?{}:extraPracticalA):(typeof extraPracticalB==='undefined'?{}:extraPracticalB))[w]||[])]);
+function caseRecordKey(w,c=0){return c===0?String(w):w+':'+c}
+const activeCase=(w=world,c=caseCursor)=>practicalBank[w]?.[c];
+function practicalSolved(w){return practicalBank[w].filter((_,i)=>s.practical[caseRecordKey(w,i)]?.passed===true).length}
+function practicalHelped(w){return practicalBank[w].filter((_,i)=>learned(caseHelp(w,i))&&s.practical[caseRecordKey(w,i)]?.passed!==true).length}
+function practicalSolvedTotal(){return practicalBank.reduce((sum,_,w)=>sum+practicalSolved(w),0)}
+function practicalRecord(w,c=caseCursor){
+ const key=caseRecordKey(w,c),r=s.practical[key];
+ if(r&&typeof r==='object'&&Array.isArray(r.picks)&&Number.isInteger(r.attempts)&&r.attempts>=0)return r;
+ return (s.practical[key]={picks:[],attempts:0,tested:false,passed:false});
 }
-function practicalReport(w,picks){
- return practicalLabs[w].rules.map(({options,cases,run},i)=>{
+function practicalReport(w,picks,c=caseCursor){
+ return activeCase(w,c).rules.map(({options,cases,run},i)=>{
   const choice=picks[i];if(!Number.isInteger(choice)||!options[choice])return {state:'missing',results:[]};
   const results=cases.map(([input,expect,es,english])=>{const actual=run(choice,input);return {actual,ok:actual===expect,name:L(es,english)}});
   return {state:results.every(x=>x.ok)?'passed':'failed',results};
  });
 }
 function practicalEntry(w){
- return B(L('Caso práctico','Practice lab')+(practicalRecord(w).passed?' ✓':learned(caseHelp(w))?' · '+helpLabel():''),'data-practical="'+w+'"','micro');
+ return B(L('Casos prácticos','Practice labs')+' · '+practicalSolved(w)+'/'+practicalBank[w].length,'data-practical-list="'+w+'"','micro');
+}
+function openPractical(w,c){
+ if(!Number.isInteger(w)||!Number.isInteger(c)||!activeCase(w,c))return;
+ independentPractice=null;world=w;caseCursor=c;
+ solutionPreview=learned(caseHelp())&&!practicalRecord(w).passed;
+ page='practical';render(true)
+}
+function nextUnfinishedCase(w,c){
+ for(let i=c+1;i<practicalBank[w].length;i++)if(!s.practical[caseRecordKey(w,i)]?.passed&&!learned(caseHelp(w,i)))return i;
+ for(let i=0;i<c;i++)if(!s.practical[caseRecordKey(w,i)]?.passed&&!learned(caseHelp(w,i)))return i;
+ return -1;
+}
+function practicalList(){
+ const labs=practicalBank[world],solved=practicalSolved(world),helped=practicalHelped(world),earned=solved*practicalXP;
+ const recommended=nextUnfinishedCase(world,-1);
+ return '<section class="case-route" aria-labelledby="case-route-title"><div class="case-route-top"><div>'+badge(L('Misión ','Mission ')+worlds[world][0])+'<h2 id="case-route-title">'+L('Casos prácticos','Practice labs')+'</h2></div>'+
+ B(L('← Volver al cuestionario','← Back to quiz'),'data-resume-quiz','micro')+'</div><div class="case-route-meter"><span><b>'+solved+'/'+labs.length+'</b> '+L('resueltos','solved')+'</span><span><b>'+earned+' XP</b> '+L('ganados','earned')+'</span>'+(helped?'<span>'+helped+' '+L('con ayuda','with help')+'</span>':'')+'</div>'+
+ '<div class="case-stops">'+labs.map((lab,i)=>{
+   const done=s.practical[caseRecordKey(world,i)]?.passed===true,withHelp=!done&&learned(caseHelp(world,i));
+   const status=done?L('Aprobado','Passed'):withHelp?helpLabel():i===recommended?L('Siguiente','Next up'):'+15 XP';
+   return '<button type="button" data-practical="'+world+'" data-case="'+i+'" class="case-stop" data-state="'+(done?'passed':withHelp?'helped':i===recommended?'next':'ready')+'"><span class="case-stop-number">'+String(i+1).padStart(2,'0')+'</span><span class="case-stop-copy"><strong>'+safe(lab.title[side()])+'</strong><small>'+status+'</small></span><span class="case-stop-mark" aria-hidden="true">'+(done?'✓':withHelp?'◐':'›')+'</span></button>'
+ }).join('')+'</div><p class="case-route-foot">'+L('Cada caso aprobado suma 15 XP una sola vez. La ayuda sirve para avanzar, no suma puntos.','Each passed case adds 15 XP once. Help lets you move on without awarding points.')+'</p></section>';
 }
 // A solution preview never updates a draft, XP, grades, or completion.
 let solutionPreview=false, solutionDialog=false;
@@ -159,7 +190,7 @@ function solutionContent(){
   if(q&&picked!==q[3]&&readyForHelp(quizHelp()))return '<p class="text">'+safe(q[2][q[3]][side()])+'</p><p>'+safe(q[en()?4:5])+'</p>';
  }
  if(page==='practical'){
-  const lab=practicalLabs[world],r=practicalRecord(world),report=practicalReport(world,r.picks);
+  const lab=activeCase(),r=practicalRecord(world),report=practicalReport(world,r.picks);
   if(readyForHelp(caseHelp())&&(learned(caseHelp())||r.tested&&report.some(x=>x.state==='failed')))return '<ol class="outline">'+lab.rules.map(rule=>'<li><strong>'+safe(rule.options[labAnswer(rule)][side()])+'</strong><p>'+safe(rule.req[side()])+'</p><ul>'+rule.cases.map(([,want,es,english])=>'<li>'+safe(L(es,english))+' → '+safe(rule.out[want][side()])+'</li>').join('')+'</ul></li>').join('')+'</ol>';
  }
  return '';
@@ -181,12 +212,12 @@ function closeSolution(){
 }
 term.addEventListener?.('close',closeSolution);
 function practicalScreen(){
- const lab=practicalLabs[world],r=practicalRecord(world),report=practicalReport(world,r.picks);
+ const lab=activeCase(),r=practicalRecord(world),report=practicalReport(world,r.picks);
  const helped=learned(caseHelp())&&!r.passed;const shown=solutionPreview?lab.rules.map(labAnswer):r.picks;
  const passed=report.filter(x=>x.state==='passed').length;
- return '<section class="play lab">'+badge(L('Caso práctico · Misión ','Practice lab · Mission ')+worlds[world][0])+'<h2>'+safe(lab.title[side()])+'</h2><p class="muted">'+safe(lab.brief[side()])+'</p><div class="panel"><h3>'+L('Requisitos del negocio','Business requirements')+'</h3><ol class="outline">'+lab.rules.map(rule=>'<li>'+safe(rule.req[side()])+'</li>').join('')+'</ol><p class="muted">'+L('Configurá tu solución y probala con datos de ejemplo. No se hacen operaciones reales. Podés ajustar y volver a probar.','Configure your solution and test it on sample data. No live actions are performed. You can adjust it and try again.')+'</p><div class="lab-fields">'+lab.rules.map((rule,i)=>'<label><span>'+safe(rule.label[side()])+'</span><select data-lab-choice="'+i+'"'+(solutionPreview?' disabled':'')+'><option value="">'+L('Elegí una regla','Choose a rule')+'</option>'+rule.options.map((pair,n)=>'<option value="'+n+'"'+(shown[i]===n?' selected':'')+'>'+safe(pair[side()])+'</option>').join('')+'</select></label>').join('')+'</div>'+(solutionPreview?solutionLabel():'')+'<div class="actions">'+(solutionPreview?retrySolution()+' '+solutionButton()+(helped?B(L('Nueva práctica independiente','New independent practice'),'data-replay-lab','micro'):''):(B(L('Probar mi solución','Run my solution'),'data-test-lab'+(report.some(x=>x.state==='missing')?' disabled':''),'primary')+B(L('Limpiar decisiones','Clear decisions'),'data-clear-lab','micro')))+'</div><p class="lab-meta">'+L('Intentos: ','Attempts: ')+r.attempts+(r.passed?' · '+L('Caso aprobado ✓','Lab passed ✓'):'')+'</p>'+(helped?helpState():'')+((r.passed||helped)?B(L('Continuar la misión','Continue mission'),'data-next-assistance data-resume-quiz','primary'):'')+'</div>'+
+ return '<section class="play lab">'+badge(L('Misión ','Mission ')+worlds[world][0]+' · '+L('Caso ','Lab ')+(caseCursor+1)+'/'+practicalBank[world].length)+'<h2>'+safe(lab.title[side()])+'</h2><p class="muted">'+safe(lab.brief[side()])+'</p><div class="panel"><h3>'+L('Requisitos del negocio','Business requirements')+'</h3><ol class="outline">'+lab.rules.map(rule=>'<li>'+safe(rule.req[side()])+'</li>').join('')+'</ol><p class="muted">'+L('Configurá tu solución y probala con datos de ejemplo. No se hacen operaciones reales. Podés ajustar y volver a probar.','Configure your solution and test it on sample data. No live actions are performed. You can adjust it and try again.')+'</p><div class="lab-fields">'+lab.rules.map((rule,i)=>'<label><span>'+safe(rule.label[side()])+'</span><select data-lab-choice="'+i+'"'+(solutionPreview?' disabled':'')+'><option value="">'+L('Elegí una regla','Choose a rule')+'</option>'+rule.options.map((pair,n)=>'<option value="'+n+'"'+(shown[i]===n?' selected':'')+'>'+safe(pair[side()])+'</option>').join('')+'</select></label>').join('')+'</div>'+(solutionPreview?solutionLabel():'')+'<div class="actions">'+(solutionPreview?retrySolution()+' '+solutionButton()+(helped?B(L('Nueva práctica independiente','New independent practice'),'data-replay-lab','micro'):''):(B(L('Probar mi solución','Run my solution'),'data-test-lab'+(report.some(x=>x.state==='missing')?' disabled':''),'primary')+B(L('Limpiar decisiones','Clear decisions'),'data-clear-lab','micro')))+'</div><p class="lab-meta">'+L('Intentos: ','Attempts: ')+r.attempts+(r.passed?' · '+L('Caso aprobado ✓','Lab passed ✓'):'')+'</p>'+(helped?helpState():'')+((r.passed||helped)?B(L('Siguiente caso','Next lab'),'data-next-assistance data-case-next','primary'):'')+'</div>'+
  (r.tested&&!solutionPreview?'<section class="panel lab-report" id="lab-report" tabindex="-1" aria-labelledby="lab-report-title"><div class="lab-result-summary"><div><span class="lab-kicker">'+L('Resultado de la prueba','Test result')+'</span><h3 id="lab-report-title">'+passed+'/'+lab.rules.length+' '+L('requisitos cumplidos','requirements met')+'</h3></div>'+(passed<lab.rules.length?'<div><span>'+helpCounter(caseHelp())+'</span>'+(readyForHelp(caseHelp())?solutionButton():'')+'</div>':'<span class="lab-check-seal" aria-hidden="true">✓</span>')+'</div>'+report.map((part,i)=>'<details class="lab-result" data-state="'+part.state+'"'+(part.state==='failed'?' open':'')+'><summary><span class="lab-result-icon" aria-hidden="true">'+(part.state==='passed'?'✓':'!')+'</span><span><strong class="'+(part.state==='passed'?'lab-pass':'lab-fail')+'">'+(part.state==='passed'?L('Cumple','Passed'):L('Revisá','Needs work'))+'</strong><span class="lab-requirement">'+safe(lab.rules[i].req[side()])+'</span></span></summary><ul>'+part.results.map(x=>'<li><span aria-hidden="true">'+(x.ok?'✓':'!')+'</span> '+safe(x.name)+' → '+safe(lab.rules[i].out[x.actual][side()])+(x.ok?'':' · '+L('No cumple','Does not meet requirement'))+'</li>').join('')+'</ul></details>').join('')+'</section>':'')+
- '<div class="actions">'+B(L('Volver al cuestionario','Back to quiz'),'data-resume-quiz')+B(L('← Volver al inicio','← Back home'),'data-view="home"')+'</div></section>';
+ '<div class="actions">'+B(L('Ver los casos','View labs'),'data-practical-list="'+world+'"')+B(L('Volver al cuestionario','Back to quiz'),'data-resume-quiz')+B(L('← Volver al inicio','← Back home'),'data-view="home"')+'</div></section>';
 }
 function missionResult(){
  const title=worlds[world][en()?2:3], ids=missionPhrases[world], grades=quiz[world].map((_,i)=>s.first[world+'-'+i]).filter(x=>typeof x==='boolean');
@@ -278,9 +309,11 @@ if('missionClose'in d){missionSelector=false;missionPointer=null;render();$('[da
 if('missionStep'in d){const delta=Number(d.missionStep);changeMission(selectedMission+delta,delta,'[data-mission-step="'+delta+'"]');return}
 if('missionIndex'in d){const index=Number(d.missionIndex);changeMission(index,Math.sign(index-selectedMission),'[data-mission-index="'+index+'"]');return}
 if('quiz'in d){if('missionSlide'in d&&Date.now()<muteMissionTap)return;missionSelector=false;begin(+d.quiz);return}if('replayQuiz'in d){begin(+d.replayQuiz,0,'replay');return}
-if('practical'in d){independentPractice=null;const w=Number(d.practical);if(!practicalLabs[w])return;world=w;solutionPreview=learned(caseHelp(w))&&!practicalRecord(w).passed;page='practical';render(true);return}
+if('practicalList'in d){const w=Number(d.practicalList);if(!Number.isInteger(w)||!practicalBank[w])return;world=w;independentPractice=null;go('practical-list');return}
+if('practical'in d){openPractical(Number(d.practical),Number(d.case??0));return}
+if('caseNext'in d){if(page!=='practical'||!practicalRecord(world).passed&&!learned(caseHelp()))return;const i=nextUnfinishedCase(world,caseCursor);if(i<0){go('practical-list')}else openPractical(world,i);return}
 if('replayLab'in d){if(page!=='practical'||!learned(caseHelp()))return;solutionPreview=false;startIndependent(caseHelp());const r=practicalRecord(world);r.picks=[];r.tested=false;render(true);return}
-if('testLab'in d){const r=practicalRecord(world),report=practicalReport(world,r.picks);if(report.some(x=>x.state==='missing'))return;r.attempts=Math.min(r.attempts+1,999);r.tested=true;if(report.every(x=>x.state==='passed')){if(!r.passed&&mayEarn(caseHelp())){r.passed=true;activity()}}else recordWrong(caseHelp());persist();render();const section=$('#lab-report');section?.focus({preventScroll:true});const box=section?.getBoundingClientRect?.(),nav=$('#nav')?.getBoundingClientRect?.();if(box&&nav&&box.top+65>nav.top)section.scrollIntoView?.({block:'start'});return}
+if('testLab'in d){const r=practicalRecord(world),report=practicalReport(world,r.picks);if(report.some(x=>x.state==='missing'))return;r.attempts=Math.min(r.attempts+1,999);r.tested=true;if(report.every(x=>x.state==='passed')){if(!r.passed&&mayEarn(caseHelp())){r.passed=true;activity();clockToast('+15 XP')}}else recordWrong(caseHelp());persist();render();const section=$('#lab-report');section?.focus({preventScroll:true});const box=section?.getBoundingClientRect?.(),nav=$('#nav')?.getBoundingClientRect?.();if(box&&nav&&box.top+65>nav.top)section.scrollIntoView?.({block:'start'});return}
 if('clearLab'in d){const r=practicalRecord(world);r.picks=[];r.tested=false;persist();render();$('[data-lab-choice="0"]')?.focus({preventScroll:true});return}
 if('resumeQuiz'in d){if('nextAssistance'in d&&quizMode==='mission'&&step<quiz[world].length){missionCursor(world)}else{solutionPreview=false;page='quiz'}render(true);return}
 if('shareMission'in d){window.LapachoAchievement?.open(missionResult());return}if('missionPhrase'in d){openMissionPhrase(+d.missionPhrase);return}if('missionBack'in d){solutionPreview=false;step=quiz[world].length;page='quiz';render(true);return}if(d.reviewQuiz){const [w,i]=d.reviewQuiz.split('-').map(Number);begin(w,i,'review');return}if(d.reviewPhrase){page='words';sequenceScope='general';openSequence(+d.reviewPhrase,{practice:true});render(true);return}
@@ -320,10 +353,10 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'){e.preventDefault();missionSelector=false;render();$('[data-mission-open]')?.focus({preventScroll:true})}
 });
 document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;dictList()}if(e.target.id==='notes'){s.notes[scenario]=e.target.value;persist()}});
-document.addEventListener('change',e=>{const field=e.target,i=Number(field.dataset?.labChoice),v=field.value===''?null:Number(field.value);if(solutionPreview||page!=='practical'||!Number.isInteger(i)||!practicalLabs[world].rules[i]||v!==null&&(!Number.isInteger(v)||v<0||v>=practicalLabs[world].rules[i].options.length))return;const r=practicalRecord(world);r.picks[i]=v;r.tested=false;persist();render();$('[data-lab-choice="'+i+'"]')?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const field=e.target,i=Number(field.dataset?.labChoice),v=field.value===''?null:Number(field.value);if(solutionPreview||page!=='practical'||!Number.isInteger(i)||!activeCase().rules[i]||v!==null&&(!Number.isInteger(v)||v<0||v>=activeCase().rules[i].options.length))return;const r=practicalRecord(world);r.picks[i]=v;r.tested=false;persist();render();$('[data-lab-choice="'+i+'"]')?.focus({preventScroll:true})});
 function restore(){
- solutionPreview=false;independentPractice=null;const r=s.resume;if(!r||!['home','quiz','words','flow','dict','boss','review','places','practical'].includes(r.page))return;
- page=r.page;world=clamp(r.world,0,worlds.length-1);quizMode=['replay','review'].includes(r.quizMode)?r.quizMode:'mission';step=clamp(r.step,0,quiz[world].length);picked=Number.isInteger(r.picked)&&r.picked>=0&&r.picked<=2?r.picked:null;
+ solutionPreview=false;independentPractice=null;const r=s.resume;if(!r||!['home','quiz','words','flow','dict','boss','review','places','practical','practical-list'].includes(r.page))return;
+ page=r.page;world=clamp(r.world,0,worlds.length-1);caseCursor=clamp(r.caseCursor,0,practicalBank[world].length-1);quizMode=['replay','review'].includes(r.quizMode)?r.quizMode:'mission';step=clamp(r.step,0,quiz[world].length);picked=Number.isInteger(r.picked)&&r.picked>=0&&r.picked<=2?r.picked:null;
  if(page==='quiz'&&quizMode==='mission'&&step<quiz[world].length&&!s.answered[world+'-'+step]&&learned(quizHelp())){step=nextPending(world);picked=null}
  if(page==='practical'&&learned(caseHelp())&&!practicalRecord(world).passed&&r.independentPractice!==caseHelp())solutionPreview=true;
  sequenceScope=r.sequenceScope==='mission'?'mission':'general';

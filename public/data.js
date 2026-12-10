@@ -201,3 +201,9 @@ const practicalLabs=[
  {req:['La primera entrega valida una operación acotada sin ampliar el acceso a historias clínicas.','The first delivery validates a narrow workflow without extending access to clinical records.'],label:['Alcance del piloto','Pilot scope'],options:[['Recuperar turnos en una agenda de prueba','Recover appointments in a test schedule'],['Integrar todos los historiales de entrada','Integrate every record immediately'],['Presentar solo una diapositiva','Present only a slide']],out:[['Flujo verificable con alcance acotado','Testable workflow with narrow scope'],['Acceso a datos innecesario','Unnecessary data access'],['La operación no se puede probar','No workflow to test']],run:p=>p,cases:[[0,0,'Demostrar un turno liberado y recuperado','Demo a freed slot being refilled'],[1,0,'Conservar la privacidad de los pacientes','Preserve patient privacy']]}
  ]}
 ];
+
+// Table-driven case engine: the outcomes are entirely simulated browser data.
+// [expected, outcomesByChoice, es, en]; every rule must have one passing policy.
+function ch(req,label,options,out,tests){
+ return {req,label,options,out,run:(option,outcomes)=>outcomes[option],cases:tests.map(([expected,byChoice,es,en])=>[byChoice,expected,es,en])}
+}

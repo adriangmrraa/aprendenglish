@@ -69,7 +69,7 @@ export default function AboutLapacho() {
       <section className="lm-section" id="como-funciona" aria-labelledby="lm-how">
         <p className="lm-kicker">Cómo funciona</p>
         <h2 id="lm-how">Tomá una decisión. Ponela a prueba.</h2>
-        <p className="lm-deck">Un turno se guardó, pero no llegó el aviso. ¿Qué revisarías? En cada misión elegís cómo resolver un caso y ves qué requisitos pasó tu solución. Por ejemplo, decidís cuándo usar RAG para consultar documentos y cuándo usar una API para obtener disponibilidad real. Si algo falla, podés cambiar tu decisión o ver la solución explicada.</p>
+        <p className="lm-deck">Un turno se guardó, pero no llegó el aviso. ¿Qué revisarías? Cada misión tiene diez casos prácticos. Probá tu solución, revisá qué requisitos cumple y ganá 15 XP cuando la resolvés sin ayuda. Por ejemplo, decidís cuándo usar RAG para consultar documentos y cuándo usar una API para obtener disponibilidad real. Si algo falla, podés cambiar tu decisión o ver la solución explicada.</p>
         <ol className="lm-steps">
           <li><span>01</span><h3>Elegí una misión</h3><p>Arrancá por el tema que necesitás practicar, desde la primera integración hasta un despliegue en producción.</p></li>
           <li><span>02</span><h3>Probá tu solución</h3><p>Los casos te devuelven resultados por requisito, incluso cuando hay un fallo o un reintento.</p></li>
