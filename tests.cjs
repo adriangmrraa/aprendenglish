@@ -93,3 +93,56 @@ console.log('OK: six bilingual practical labs, outcome-based edge cases, feedbac
 }
 
 assert.match(run("home()"),/Iro Bosero · CC BY-SA 4.0/);
+
+// Explanations are not submissions: the stored attempt survives the preview.
+const noRewardExpected=()=>run('JSON.stringify({xp:xp(),p:s.practical,activity:s.activity,attempts:s.attempts,good:s.good,first:s.first,answers:s.answered,flow:s.flow,phrased:s.phrased,review:s.review})');
+const revealAndClose=(explanation)=>{
+ const beforeReveal=noRewardExpected();
+ click({showSolution:''});assert.equal(cell('#term').open,true);
+ assert.match(cell('#term-body').innerHTML,/Solución explicada|Solution explained/);
+ assert.match(cell('#term-body').innerHTML,explanation);
+ assert.equal(noRewardExpected(),beforeReveal);
+ click({close:''});assert.equal(cell('#term').open,false);
+ assert.match(cell('#screen').innerHTML,/data-retry-solution/);
+ return beforeReveal;
+};
+const solveSequenceAfterReveal=(view,flowIndex,explain,expected)=>{
+ click({view});if(view==='flow')click({flow:String(flowIndex)});
+ assert.doesNotMatch(cell('#screen').innerHTML,/data-show-solution/);
+ const tokens=run("page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][side()].split(' ')");
+ tokens.map((_,i)=>i).reverse().forEach(i=>click({add:String(i)}));click({check:''});
+ const original=run('seq.join()');
+ assert.match(cell('#screen').innerHTML,/data-show-solution/);
+ const evidence=revealAndClose(explain);
+ assert.match(cell('#screen').innerHTML,/puzzle-solution/);
+ assert.deepEqual([...cell('#screen').innerHTML.matchAll(/class="word solution-piece">([^<]*)<\/span>/g)].map(x=>x[1]),Array.from(tokens));
+ assert.equal(run('seq.join()'),original);
+ assert.equal(JSON.parse(stored['lapacho-lab-v1']).resume.seq.join(),original);
+ click({check:''});assert.equal(noRewardExpected(),evidence);
+ click({retrySolution:''});assert.doesNotMatch(cell('#screen').innerHTML,/puzzle-solution/);
+ assert.equal(run('seq.join()'),original);
+ tokens.map((_,i)=>i).forEach(i=>click({drop:String(i)}));tokens.map((_,i)=>i).forEach(i=>click({add:String(i)}));click({check:''});
+ assert.equal(run('won'),true);assert.match(cell('#screen').innerHTML,expected);
+};
+solveSequenceAfterReveal('words',0,/Today significa hoy/,/¡Bien!/);
+click({},'switch');
+solveSequenceAfterReveal('words',0,/Spanish can drop yo/,/Nice!/);
+solveSequenceAfterReveal('flow',0,/deduplicate before touching the calendar/,/saved/);
+solveSequenceAfterReveal('flow',1,/repeatable test case/,/Verify the fix/);
+click({},'switch');
+click({quiz:'0'});const right=run('currentQuiz()[3]');
+click({choose:String((right+1)%3)});
+const quizGrade=revealAndClose(/No suma puntos/);
+assert.match(cell('#screen').innerHTML,new RegExp('class="opt ok" data-choose="'+right+'" disabled'));
+assert.doesNotMatch(cell('#screen').innerHTML,/data-next/);
+click({choose:String(right)});assert.equal(noRewardExpected(),quizGrade);
+click({retrySolution:''});click({choose:String(right)});assert.match(cell('#screen').innerHTML,/data-next/);
+click({quiz:'0'});click({practical:'0'});chooseLab(0,0);chooseLab(1,0);chooseLab(2,0);click({testLab:''});
+assert.match(cell('#screen').innerHTML,/1\/3 requisitos cumplidos/);
+const labGrade=revealAndClose(/La agenda rechazó el turno → Sin confirmación/);
+assert.match(cell('#screen').innerHTML,/data-lab-choice="1" disabled.*value="2" selected/);
+assert.doesNotMatch(cell('#screen').innerHTML,/data-test-lab/);
+click({testLab:''});assert.equal(noRewardExpected(),labGrade);
+click({retrySolution:''});assert.equal(run('practicalRecord(0).picks.join()'),'0,0,0');
+chooseLab(0,1);chooseLab(1,2);click({testLab:''});assert.match(cell('#screen').innerHTML,/3\/3 requisitos cumplidos/);
+console.log('OK: solution preview and explained dialog in both phrase directions, both operation sequences, technical quiz, and practical cases; unchanged grades/XP and retryable original drafts.');
