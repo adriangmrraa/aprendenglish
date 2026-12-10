@@ -26,15 +26,15 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .hero::before,.hero-world::before{inset:0;z-index:-2;opacity:1;mask-image:none;background:
   linear-gradient(90deg,#110f17fa 0%,#110f17dd 25%,#120f1774 58%,#160e1610 100%),
   linear-gradient(0deg,#120f17e8 0%,#120f1760 20%,transparent 57%),
-  url('/formosa-v2/01-costanera.webp') center 52%/cover;
+  url('/formosa-v2/banado-foto.jpg') center 52%/cover;
   animation:field-camera 840ms var(--cut) both}
 .hero::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .32s;
   background:radial-gradient(ellipse 240px 155px at var(--fx,66%) var(--fy,44%),#ffe3ab28,#f594bf16 48%,transparent 100%);mix-blend-mode:screen}
 .hero.field-lit::after{opacity:1}
-.hero-copy{padding:clamp(25px,5.4vw,70px);padding-bottom:clamp(50px,7vw,92px);max-width:750px}
+.hero-copy{padding:clamp(25px,5.4vw,70px);padding-bottom:clamp(50px,7vw,92px);max-width:860px}
 .eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.74rem;letter-spacing:.13em;color:var(--paper)}
 .eyebrow::before{content:"";display:inline-block;width:7px;height:7px;background:var(--pink);margin-right:9px;vertical-align:1px;box-shadow:0 0 12px #f594bf55}
-.hero h1{font-weight:900;font-size:clamp(3.5rem,9.2vw,7.6rem);letter-spacing:-.093em;line-height:.89;margin:14px 0 21px}
+.hero h1{font-weight:900;font-size:clamp(3.2rem,7.45vw,6.55rem);letter-spacing:-.093em;line-height:.89;margin:14px 0 21px}
 .hero h1 .accent{font-style:italic;letter-spacing:-.092em}
 .hero-copy p{font-size:1.04rem;color:#ece5ee;margin-bottom:22px}
 .hero .actions{gap:9px}
@@ -91,7 +91,7 @@ main .panel{margin:20px 0;padding:20px 0;border:0;border-block:1px solid var(--l
   .hero,.hero-world{min-height:485px}
   .hero::before,.hero-world::before{background:
    linear-gradient(0deg,#141019fc 0%,#141019e8 27%,#1410193e 69%,#14101910 100%),
-   url('/formosa-v2/01-costanera.webp') 58% center/cover}
+   url('/formosa-v2/banado-foto.jpg') 58% center/cover}
   .hero-copy{padding:19px 15px 48px}
   .hero h1{font-size:clamp(3.16rem,12vw,5rem)}
   .hero .hero-art{bottom:auto;top:14px;right:12px}
@@ -104,3 +104,5 @@ main .panel{margin:20px 0;padding:20px 0;border:0;border-block:1px solid var(--l
   .scene-grid .card-inner::after{font-size:.85rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.hero::after{display:none}}
+
+.hero .field-coordinates{pointer-events:auto}.field-coordinates a{font:600 .62rem ui-monospace,monospace;color:#f5eddc;text-underline-offset:2px}
