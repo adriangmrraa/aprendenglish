@@ -246,7 +246,11 @@ const flowReasons=[
 function solutionContent(){
  if(page==='words'&&!won&&readyForHelp(phraseHelp())){
   const f=phrases[hat];
-  return '<p class="text" lang="'+(en()?'en':'es')+'">'+safe(f[side()])+'</p><p>'+safe(f[en()?4:5])+'</p><p>'+L('Otro ejemplo: ','Another example: ')+safe(f[en()?6:7])+'</p>';
+  const sentence=(language,label,line)=>'<div class="phrase-solution-line" data-language="'+language+'"><dt>'+label+'</dt><dd lang="'+language+'">'+safe(line)+'</dd></div>';
+  return '<div class="phrase-solution"><dl class="phrase-solution-pair">'+
+   sentence('en',L('Inglés','English'),f[0])+sentence('es',L('Español','Spanish'),f[1])+'</dl>'+
+   '<section class="phrase-solution-note"><h3>'+L('Explicación','Explanation')+'</h3><p>'+safe(f[en()?4:5])+'</p></section>'+
+   '<section class="phrase-solution-note"><h3>'+L('Otro ejemplo','Another example')+'</h3><p>'+safe(f[en()?6:7])+'</p></section></div>';
  }
  if(page==='flow'&&!won&&readyForHelp(flowHelp())){
   return '<ol class="outline">'+flows[hat].map(pair=>'<li>'+safe(pair[side()])+'</li>').join('')+'</ol>'+flowReasons[hat].map(pair=>'<p>'+safe(pair[side()])+'</p>').join('');

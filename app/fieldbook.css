@@ -580,3 +580,21 @@ html:has(.game-frame){max-width:100%;overflow:hidden;overscroll-behavior:none}
  .case-stop-copy strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  .case-stop-mark{display:none}
 }
+
+/* Phrase help: language comparison first, followed by the original teaching notes. */
+.phrase-solution{display:grid;gap:14px}
+.phrase-solution-pair{margin:0;display:grid;gap:8px}
+.phrase-solution-line{padding:10px 13px;border-radius:12px;min-width:0;background:var(--phrase-bg);color:#fff9f6}
+.phrase-solution-line[data-language="en"]{--phrase-bg:#382139;--phrase-accent:#ffb8e1}
+.phrase-solution-line[data-language="es"]{--phrase-bg:#39311e;--phrase-accent:#ffe185}
+.phrase-solution-line dt{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--phrase-accent)}
+.phrase-solution-line dd{margin:3px 0 0;font-size:clamp(1rem,3.9vw,1.2rem);font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.phrase-solution-note{margin:0;padding:0 2px}
+.phrase-solution-note + .phrase-solution-note{border-top:1px solid #51465a;padding-top:10px}
+.phrase-solution-note h3{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#d8cde3;margin:0 0 4px}
+.phrase-solution-note p{margin:0;font-size:.94rem;line-height:1.45}
+@media (orientation:landscape) and (min-width:620px){
+ .phrase-solution{gap:8px}
+ .phrase-solution-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .phrase-solution-note + .phrase-solution-note{padding-top:6px}
+}
