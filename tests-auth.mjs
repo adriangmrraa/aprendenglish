@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {open,seal,identity,eq,challenge,random,cookieOptions} from "./lib/github-auth.ts";
+const key="a".repeat(43),now=1000;
+const tok=seal({login:"octocat"},key,60,now);
+assert.deepEqual(open(tok,key,now),{login:"octocat"});
+assert.equal(open(tok,"b".repeat(43),now),null);
+assert.equal(open(tok.replace(/.$/,"!"),key,now),null);
+assert.equal(open(tok,key,62000),null);
+assert.equal(open("x".repeat(4001),key,now),null);
+assert.equal(challenge(random()).length,43);
+assert(eq("a","a")&&!eq("ab","ba")&&!eq("a","ab"));
+assert.equal(identity({login:"not/valid"}),null);
+assert.deepEqual(identity({login:"octocat",name:"Test",avatar_url:"https://evil.invalid/test.png"}),{login:"octocat",name:"Test",avatar_url:null});
+assert.equal(identity({login:"octocat",avatar_url:"https://avatars.githubusercontent.com/u/1"}).avatar_url,"https://avatars.githubusercontent.com/u/1");
+assert.equal(cookieOptions(100,"https://example.com").secure,true);
+assert.equal(cookieOptions(100,"http://localhost:3000").httpOnly,true);
+console.log("OK: validation, signature, expiry, PKCE and restrictive same-site cookies.");

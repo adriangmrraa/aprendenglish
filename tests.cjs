@@ -19,3 +19,17 @@ click({place:'0'});assert.match(cell('#term-body').innerHTML,/CeElizabethMA/);as
 click({community:'3'});assert.match(cell('#term-body').innerHTML,/cruz-aporte.jpg/);click({close:''});
 click({quiz:'5'});assert.match(cell('#screen').innerHTML,/Plaza San Martín/);
 console.log('OK: six scenes, real photo files and credits, intact postcards, mission hooks, bilingual field guide.');
+click({quiz:'2'});click({choose:'0'});click({next:''});
+const before=JSON.parse(stored['lapacho-lab-v1']);
+assert.equal(before.resume.page,'quiz');assert.equal(before.resume.world,2);assert.equal(before.resume.step,1);
+assert(Object.values(before.activity).reduce((a,b)=>a+b,0)>=5);
+run("page='home';world=0;step=0;s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+assert.equal(run('page'), 'quiz');assert.equal(run('world'),2);assert.equal(run('step'),1);
+click({view:'words'});click({add:'0'});click({add:'1'});
+run("s=JSON.parse(localStorage.getItem('lapacho-lab-v1'));restore();render()");
+assert.equal(run('seq.join()'),'0,1');
+console.log('OK: localStorage keeps score, exact mission, partially built phrase and daily activity.');
+assert(run("quiz[0][0][0].includes('Kiboo') && quiz[3][0][4].includes('Lambda')"));
+assert(run("roleLab.length===7"));
+click({quiz:'0'});run('step=quiz[world].length;render()');assert.match(cell('#screen').innerHTML,/Share this mission/);
+console.log('OK: technical syllabus, deeper question bank, and access to sharing from the mission result.');

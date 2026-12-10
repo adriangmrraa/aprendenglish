@@ -1,0 +1,42 @@
+/* Lapacho Lab: printable social achievements */
+.achievement-trigger{
+  min-height:44px;padding:7px 10px;border-radius:12px;border:1px solid #67446e;
+  background:#392746;color:#ffb8e0;font-family:inherit;font-weight:850;font-size:.8rem;white-space:nowrap
+}
+.achievement-trigger:hover{background:#533552;color:#fff4ed}
+.achievement-dialog{
+ color:#fff8f3;box-sizing:border-box;width:min(1040px,calc(100vw - 26px));
+ max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ position:fixed;margin:auto;padding:clamp(18px,3.2vw,36px);
+ border:1px solid #a5609b;border-radius:24px;background:#211a35;
+ box-shadow:0 18px 90px #0c061cca
+}
+.achievement-dialog::backdrop{background:#10101bd9;backdrop-filter:blur(5px)}
+.achievement-dialog h2{margin:5px 0 10px;line-height:1.03}
+.achievement-dialog p{color:#d9cae1;line-height:1.45}
+.achievement-kicker{font-size:.74rem;letter-spacing:.14em;color:#ffabd6;font-weight:950;padding-right:44px}
+.achievement-close{position:absolute;right:13px;top:13px}
+.achievement-close button{font-size:1.6rem;line-height:1;border:1px solid #6d5279;color:#fff;background:#382742;border-radius:12px;width:43px;height:43px}
+.achievement-columns{display:grid;grid-template-columns:minmax(225px, .8fr) minmax(0,1.2fr);gap:clamp(13px,3vw,25px);align-items:start;margin-top:19px}
+.achievement-choices{display:grid;gap:7px;min-width:0}
+.achievement-choices>label,.achievement-choices legend{font-size:.85rem;font-weight:740;color:#efe1f0}
+.achievement-choices input:not([type="radio"]){width:100%;box-sizing:border-box;font-size:16px;height:43px;color:#fff8f3;background:#191529;border:1px solid #5b4769;border-radius:11px;padding:8px 11px}
+.achievement-choices input[readonly]{color:#ffe05b}
+.achievement-choices fieldset{display:flex;flex-wrap:wrap;gap:12px;border:1px solid #5b4769;border-radius:11px;margin:5px 0;padding:7px 10px 10px}
+.achievement-choices fieldset label{display:inline-flex;gap:4px;align-items:center;font-size:.8rem;min-height:28px}
+.achievement-choices input[type="radio"]{accent-color:#ffd849}
+.achievement-auth{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;background:#302345;border:1px solid #654972;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:5px;min-height:45px}
+.achievement-auth span{color:#dfcee6;font-size:.78rem}
+.achievement-auth a,.achievement-auth button{margin-left:auto;padding:4px 7px;font-weight:800;font-size:.79rem;color:#ffde46;border-radius:8px;background:#231732;border:0}
+.achievement-actions{display:flex;gap:8px;flex-wrap:wrap}
+.achievement-actions button{background:#3e2c51;border:1px solid #6b527c;border-radius:10px;color:#fff7ec;min-height:43px;font-size:.8rem;font-weight:790;padding:6px 10px}
+.achievement-actions button:first-child{background:#ffda38;color:#1d1425;border-color:#ffdb48}
+.achievement-actions button:hover{filter:brightness(1.15)}
+.achievement-dialog .achievement-help,.achievement-status,.achievement-preview figcaption{font-size:.8rem;color:#d2bedc;margin:0;line-height:1.45}
+.achievement-status:not(:empty){padding:8px 9px;background:#234333;color:#d4ffe7;border-radius:9px}
+.achievement-status[data-error]{background:#532735;color:#ffe4e9}
+.achievement-preview{margin:0;min-width:0;padding:11px;border-radius:17px;border:1px solid #543e66;background:#151020;display:grid;justify-items:center;gap:9px}
+.achievement-preview canvas{display:block;max-width:100%;max-height:64dvh;object-fit:contain;width:auto;height:auto;border-radius:9px}
+@media(max-width:610px){.achievement-columns{grid-template-columns:1fr}.achievement-preview{grid-row:1}.achievement-preview canvas{max-height:33dvh}.achievement-trigger{min-height:42px;padding:6px;font-size:.71rem}.achievement-dialog{padding:15px}.achievement-columns{margin-top:12px;gap:12px}}
+@media(max-width:355px){.achievement-trigger{padding:5px;font-size:.64rem}}
+.achievement-profile{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:.7rem}.achievement-profile button{background:#342649;color:#ffb3db;border:1px solid #725184;border-radius:9px;min-height:45px;padding:7px 10px;font-weight:750}.achievement-profile a{color:#ffdd38;font-size:.85rem;text-underline-offset:3px}.achievement-profile textarea{flex-basis:100%;min-height:74px}
