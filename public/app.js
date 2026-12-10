@@ -1,4 +1,11 @@
 'use strict';
+// Append content so previously saved quiz, phrase and workflow IDs keep their meaning.
+[...quizMoreA,...quizMoreB].forEach((questions,i)=>quiz[i].push(...questions));
+const originalPhraseCount=phrases.length;
+phrases.push(...phrasesMore);
+const originalFlowCount=flows.length;
+flows.push(...flowsMore.map(x=>x.steps));
+window.LapachoPuzzleTotals=Object.freeze({quiz:quiz.reduce((n,q)=>n+q.length,0),phrases:phrases.length*2,flows:flows.length});
 const $=s=>document.querySelector(s), root=$('#screen'), term=$('#term');
 const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let s={lang:'en',answered:{},phrased:{},flow:{},review:{},notes:{},activity:{},practical:{},coaching:{wrong:{},viewed:{}},resume:{},first:{},attempts:0,good:0};
@@ -32,7 +39,7 @@ function persist(){try{localStorage.setItem('lapacho-lab-v1',JSON.stringify(s))}
 function activity(){const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');s.activity[day]=(s.activity[day]||0)+1;}
 function clamp(n,low,high){return Number.isInteger(n)&&n>=low&&n<=high?n:low;}
 const en=()=>s.lang==='en', L=(a,b)=>en()?a:b, side=()=>en()?0:1;
-let page='home',world=0,step=0,picked=null,quizMode='mission',sequenceScope='general',hat=0,seq=[],pool=[],revealed=false,won=false,misses=0,msg='',filter='',savedTimer,listen=false;
+let page='home',world=0,step=0,picked=null,quizMode='mission',sequenceScope='general',hat=0,seq=[],pool=[],gapPick=null,revealed=false,won=false,misses=0,msg='',filter='',savedTimer,listen=false;
 const pct=(a,b)=>Math.round(a*100/b);
 const practicalXP=15;
 const xp=()=>(Object.keys(s.answered).length+oldSolved())*20+Object.keys(s.phrased).length*15+Object.keys(s.flow).length*25+practicalSolvedTotal()*practicalXP;
@@ -61,7 +68,7 @@ function clockToast(t){$('#toast').textContent=t;clearTimeout(savedTimer);savedT
 function speak(text,slow=false){if(!('speechSynthesis' in window)){clockToast(L('El audio no está disponible en este navegador. Usá la guía escrita.','Audio is not available in this browser. Use the written guide.'));return} speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=en()?'en-US':'es-AR';const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.replace('_','-')===u.lang)||voices.find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=slow?.72:.96;u.onerror=ev=>{if(!['interrupted','canceled'].includes(ev.error))clockToast(L('No se pudo reproducir. La guía fonética sigue disponible.','Audio could not play. Use the phonetic guide.'))};speechSynthesis.speak(u)}
 function mark(k,ok){const r=s.review[k]||{n:0,d:0};if(ok){const days=[1,3,7,14];r.d=Date.now()+86400000*days[Math.min(r.n,3)];r.n++}else{r.d=0;r.n=0}s.review[k]=r}
 function labelHead(){document.documentElement.lang=en()?'es-AR':'en';$('#score').textContent=xp()+' XP';const toggle=$('#switch');toggle.innerHTML=en()?'EN <span aria-hidden="true">⇄</span> <b>ES</b>':'ES <span aria-hidden="true">⇄</span> <b>EN</b>';toggle.setAttribute('aria-label',L('Cambiar a ruta para aprender español','Switch to the English-learning route'));toggle.title=toggle.getAttribute('aria-label');$('#skip').textContent=L('Saltar al juego','Skip to the game');$('#nav').setAttribute('aria-label',L('Navegación','Navigation'));$('#close-term').textContent=L('Cerrar','Close');const tabs=[['home','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>',L('Inicio','Home')],['words','◐',L('Idiomas','Languages')],['flow','⌘',L('Operación','Operations')],['dict','▤',L('Glosario','Glossary')],['boss','✦',L('Entrevista','Interview')]];$('#nav').innerHTML=tabs.map(([id,icon,title])=>B('<span aria-hidden="true">'+icon+'</span>'+title,'data-view="'+id+'"'+((page===id||(page==='quiz'&&id==='home'))?' aria-current="page"':''),'navbtn')).join('')}
-function render(focus=false){labelHead();if(root.dataset)root.dataset.view=page;root.innerHTML=({home,quiz:game,words,flow,dict,boss,review,places:fieldGuide,practical:practicalScreen,'practical-list':practicalList})[page]();if(page==='dict'){const input=$('#search');input.value=filter;dictList();}s.resume={page,world,caseCursor,step,picked,quizMode,sequenceScope,independentPractice,hat,seq,pool,revealed,won,misses,msg,scenario};persist();window.LapachoAchievement?.observe(s);window.LapachoMotion?.sync(root,page);if(focus){window.scrollTo(0,0);root.focus({preventScroll:true})}}
+function render(focus=false){labelHead();if(root.dataset)root.dataset.view=page;root.innerHTML=({home,quiz:game,words,flow,dict,boss,review,places:fieldGuide,practical:practicalScreen,'practical-list':practicalList})[page]();if(page==='dict'){const input=$('#search');input.value=filter;dictList();}s.resume={page,world,caseCursor,step,picked,quizMode,sequenceScope,independentPractice,hat,seq,pool,gapPick,revealed,won,misses,msg,scenario};persist();window.LapachoAchievement?.observe(s);window.LapachoMotion?.sync(root,page);if(focus){window.scrollTo(0,0);root.focus({preventScroll:true})}}
 function go(p){independentPractice=null;solutionPreview=false;page=p;filter='';if(p==='words'||p==='flow'){sequenceScope='general';hat=firstSequencePending();openSequence(hat)}render(true)}
 function shot(p){return missionImage(p)}
 function missionImage(p){return '/formosa-realism/'+p.art}
@@ -253,7 +260,7 @@ function solutionContent(){
    '<section class="phrase-solution-note"><h3>'+L('Otro ejemplo','Another example')+'</h3><p>'+safe(f[en()?6:7])+'</p></section></div>';
  }
  if(page==='flow'&&!won&&readyForHelp(flowHelp())){
-  return '<ol class="outline">'+flows[hat].map(pair=>'<li>'+safe(pair[side()])+'</li>').join('')+'</ol>'+flowReasons[hat].map(pair=>'<p>'+safe(pair[side()])+'</p>').join('');
+  return '<ol class="outline">'+flows[hat].map(pair=>'<li>'+safe(pair[side()])+'</li>').join('')+'</ol>'+(flowReasons[hat]??flowsMore[hat-originalFlowCount]?.reasons??[]).map(pair=>'<p>'+safe(pair[side()])+'</p>').join('');
  }
  if(page==='quiz'){
   const q=currentQuiz();
@@ -296,9 +303,14 @@ function missionResult(){
  const l={correct:passed,assisted:ids.filter(i=>!s.phrased[keyP(i)]&&learned(phraseHelp(i))).length,total:ids.length,attempted:passed>0||ids.some(i=>('p:'+s.lang+'-'+i) in s.review),name:L('Inglés','Spanish')};
  return {title,subtitle:worlds[world][en()?4:5],technical:t,language:l,campaign:{correct:worlds.filter((_,w)=>count(w)===quiz[w].length).length,total:worlds.length}};
 }
+function missionLanguageRoute(ids){
+ const review=ids.find(i=>!s.phrased[keyP(i)]&&!learned(phraseHelp(i)));
+ return '<div class="mission-language-route">'+B(review===undefined?L('Repasar frases','Review phrases'):L('Continuar con idiomas','Continue to languages'),'data-mission-phrase="'+(review??ids[0])+'"','secondary')+
+ '<details><summary>'+L('Elegir una frase','Choose a phrase')+'</summary><div class="mission-language-picker">'+ids.map((i,n)=>B(L('Frase','Phrase')+' '+(n+1)+(s.phrased[keyP(i)]?' ✓':learned(phraseHelp(i))?' · '+helpLabel():''),'data-mission-phrase="'+i+'"','micro')).join('')+'</div></details></div>';
+}
 function missionFinish(a,b){
  const m=missionResult(),T=m.technical,J=m.language;
- return '<section class="panel play">'+badge(L('Misión recorrida','Mission run finished'))+'<h2>'+L(a,b)+'</h2>'+sceneBanner(world)+'<div class="stats"><div class="stat"><b>'+T.completed+'/'+T.available+'</b><span>'+L('Desafíos resueltos','Challenges solved')+(T.assisted?' · '+T.assisted+' '+helpLabel():'')+'</span></div><div class="stat"><b>'+(T.total?T.correct+'/'+T.total:L('Sin dato','No data'))+'</b><span>'+L('Acertados de entrada','First-try correct')+'</span></div><div class="stat"><b>'+J.correct+'/'+J.total+'</b><span>'+J.name+' · '+L('frases de esta misión','phrases in this mission')+'</span></div></div><p class="muted">'+L('Resolvé las frases de esta misión para sumar tu resultado de idioma.','Complete this mission’s phrases to add your language result.')+'</p><div class="actions toolbar">'+missionPhrases[world].map((i,n)=>B(L('Frase','Phrase')+' '+(n+1)+(s.phrased[keyP(i)]?' ✓':learned(phraseHelp(i))?' · '+helpLabel():''),'data-mission-phrase="'+i+'"','micro')).join('')+'</div><div class="actions">'+practicalEntry(world)+B(L('Compartir esta misión','Share this mission'),'data-share-mission','secondary')+B(L('← Volver al inicio','← Back home'),'data-view="home"')+B(L('Practicar otra vez','Practice again'),'data-replay-quiz="'+world+'"')+'</div></section>';
+ return '<section class="panel play">'+badge(L('Misión recorrida','Mission run finished'))+'<h2>'+L(a,b)+'</h2>'+sceneBanner(world)+'<div class="stats"><div class="stat"><b>'+T.completed+'/'+T.available+'</b><span>'+L('Desafíos resueltos','Challenges solved')+(T.assisted?' · '+T.assisted+' '+helpLabel():'')+'</span></div><div class="stat"><b>'+(T.total?T.correct+'/'+T.total:L('Sin dato','No data'))+'</b><span>'+L('Acertados de entrada','First-try correct')+'</span></div><div class="stat"><b>'+J.correct+'/'+J.total+'</b><span>'+J.name+' · '+L('frases de esta misión','phrases in this mission')+'</span></div></div><p class="muted">'+L('Resolvé las frases de esta misión para sumar tu resultado de idioma.','Complete this mission’s phrases to add your language result.')+'</p>'+missionLanguageRoute(missionPhrases[world])+'<div class="actions">'+practicalEntry(world)+B(L('Compartir esta misión','Share this mission'),'data-share-mission','secondary')+B(L('← Volver al inicio','← Back home'),'data-view="home"')+B(L('Practicar otra vez','Practice again'),'data-replay-quiz="'+world+'"')+'</div></section>';
 }
 const quickTerms=window.matchMedia?.('(orientation: landscape) and (min-width: 620px)');
 quickTerms?.addEventListener?.('change',e=>{const terms=$('.quiz-gloss');if(terms)terms.open=e.matches});
@@ -319,7 +331,7 @@ function game(){
  const success='<section class="quiz-outcome" aria-labelledby="quiz-outcome-title"><div class="quiz-outcome-copy"><div class="quiz-outcome-tag"><span aria-hidden="true">✓</span><strong id="quiz-outcome-title">'+(qAssisted?helpLabel():L('¡Correcto!','Correct!'))+'</strong></div><p class="quiz-confirmed-answer">'+choices[correct][side()]+'</p><p class="quiz-why-label">'+L('Por qué funciona','Why it works')+'</p><p class="quiz-why">'+L(d,e)+'</p></div><div class="quiz-outcome-action">'+B(step+1===quiz[world].length?L('Ver resultado','See results'):L('Siguiente desafío','Next challenge'),'data-next','primary')+'</div></section>';
  return '<section class="play quiz-stage">'+progress+sceneBanner(world)+'<div class="quiz-sheet" aria-labelledby="quiz-question">'+question+(good?success:wrongState+options+(solutionPreview?solutionLabel():'')+assistedTools)+'</div><aside class="quiz-side">'+glossaryLinks+'</aside>'+nav+'</section>';
 }
-function setup(){solutionPreview=false;seq=[];revealed=false;won=false;misses=wrongCount(sequenceKey());msg='';listen=false;const src=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');pool=shuffle(src.map((_,i)=>i))}
+function setup(){solutionPreview=false;seq=[];gapPick=null;revealed=false;won=false;misses=wrongCount(sequenceKey());msg='';listen=false;const src=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');pool=shuffle(src.map((_,i)=>i))}
 function openSequence(i,{practice=false}={}){
  const source=page==='flow'?flows:phrases;if(!Number.isInteger(i)||!source[i])return;
  hat=i;setup();independentPractice=null;if(practice)startIndependent(sequenceKey());
@@ -331,7 +343,7 @@ function openSequence(i,{practice=false}={}){
 function nextSequence(){
  if(!sequenceTraversed())return;
  if(page==='flow'){
-  const n=flows.findIndex((_,i)=>!sequenceTraversed(i));if(n<0){go('home');return}openSequence(n);
+  const n=flows.findIndex((_,i)=>i>hat&&!sequenceTraversed(i));if(n<0){go('home');return}openSequence(n);
  }else{
   const ids=sequenceScope==='mission'?missionPhrases[world]:phrases.map((_,i)=>i);
   const n=ids.slice(ids.indexOf(hat)+1).find(i=>!sequenceTraversed(i));if(n===undefined){if(sequenceScope==='mission'){solutionPreview=false;page='quiz';render(true)}else go('home');return}openSequence(n);
@@ -339,10 +351,28 @@ function nextSequence(){
  render(true);
 }
 function audio(t){return '<div class="toolbar">'+B('♪ '+L('Escuchar','Listen'),'data-say="'+safe(t)+'"','micro')+B(L('Audio lento','Slow audio'),'data-say="'+safe(t)+'" data-slow','micro')+'</div>'}
-function build(tokens){const shown=solutionPreview?tokens.map((_,i)=>i):seq;return '<div class="words puzzle-board'+(solutionPreview?' puzzle-solution':'')+'" aria-label="'+(solutionPreview?L('Orden correcto','Correct order'):L('Orden elegido','Chosen order'))+'">'+(shown.length?shown.map(i=>solutionPreview?'<span class="word solution-piece">'+safe(tokens[i])+'</span>':B(safe(tokens[i]),'data-drop="'+i+'"'+(won?' disabled':''),'word')).join(''):'<span class="muted">'+L('Tocá las piezas en el orden correcto.','Tap the pieces in the correct order.')+'</span>')+'</div><div class="words bank" aria-label="'+L('Piezas disponibles','Available pieces')+'">'+pool.filter(i=>!shown.includes(i)).map(i=>B(safe(tokens[i]),'data-add="'+i+'"','word')).join('')+'</div>'+(solutionPreview?solutionLabel():'')+'<div class="actions">'+(solutionPreview?retrySolution()+' '+solutionButton()+B(L('Nueva práctica independiente','New independent practice'),'data-repeat-sequence','micro'):B(L('Comprobar','Check'),'data-check'+(seq.length!==tokens.length||won?' disabled':''),'primary')+B(L('Deshacer','Undo'),'data-undo'+(!seq.length||won?' disabled':''))+(readyForHelp(sequenceKey())&&!won?solutionButton():''))+(sequenceTraversed()&&!won?B(L('Continuar','Continue'),'data-next-assistance data-next-sequence','primary'):'')+'</div>'+(!sequenceSolved()&&learned(sequenceKey())?helpState():'')+(!solutionPreview&&wrongCount(sequenceKey())?'<small class="assist-attempts">'+helpCounter(sequenceKey())+'</small>':'')+'<div aria-live="polite">'+(msg&&!solutionPreview?'<div class="explain '+(won?'':'warn')+'">'+msg+'</div>':'')+'</div>'}
+const activeGap=()=>page==='words'?phraseGapMore[hat-originalPhraseCount]?.[side()]:undefined;
+function buildGap(tokens){
+ const [i,distractors]=activeGap(),candidates=[tokens[i],...distractors],shown=won||solutionPreview?0:gapPick;
+ const orders=[[1,0,2],[2,1,0],[0,2,1]][hat%3];
+ const marker='<span class="gap-slot"'+(shown===null?' aria-label="'+L('Espacio en blanco','Blank')+'"':'')+'>'+(shown===null?'…':safe(candidates[shown]))+'</span>';
+ return '<div class="gap-sentence" lang="'+(en()?'en':'es')+'">'+tokens.map((t,k)=>k===i?marker:safe(t)).join(' ')+'</div>'+
+  '<div class="gap-choices" role="group" aria-label="'+L('Opciones para completar','Fill-the-gap choices')+'">'+orders.map(n=>B(safe(candidates[n]),'data-gap-pick="'+n+'" aria-pressed="'+(shown===n)+'"'+(won||solutionPreview?' disabled':''),'word')).join('')+'</div>'+
+  (solutionPreview?solutionLabel():'')+'<div class="actions">'+(solutionPreview?retrySolution()+' '+solutionButton()+' '+B(L('Nueva práctica independiente','New independent practice'),'data-repeat-sequence','micro'):B(L('Comprobar','Check'),'data-check'+(gapPick===null||won?' disabled':''),'primary')+(readyForHelp(sequenceKey())&&!won?solutionButton():''))+
+  (sequenceTraversed()&&!won?B(L('Continuar','Continue'),'data-next-assistance data-next-sequence','primary'):'')+'</div>'+
+  (!sequenceSolved()&&learned(sequenceKey())?helpState():'')+(!solutionPreview&&wrongCount(sequenceKey())?'<small class="assist-attempts">'+helpCounter(sequenceKey())+'</small>':'')+
+  '<div aria-live="polite">'+(msg&&!solutionPreview?'<div class="explain '+(won?'':'warn')+'">'+msg+'</div>':'')+'</div>';
+}
+function build(tokens){if(activeGap())return buildGap(tokens);const shown=solutionPreview?tokens.map((_,i)=>i):seq;return '<div class="words puzzle-board'+(solutionPreview?' puzzle-solution':'')+'" aria-label="'+(solutionPreview?L('Orden correcto','Correct order'):L('Orden elegido','Chosen order'))+'">'+(shown.length?shown.map(i=>solutionPreview?'<span class="word solution-piece">'+safe(tokens[i])+'</span>':B(safe(tokens[i]),'data-drop="'+i+'"'+(won?' disabled':''),'word')).join(''):'<span class="muted">'+L('Arrastrá las piezas acá o tocalas en orden.','Drag pieces here or tap them in order.')+'</span>')+'</div><div class="words bank" aria-label="'+L('Piezas disponibles','Available pieces')+'">'+pool.filter(i=>!shown.includes(i)).map(i=>B(safe(tokens[i]),'data-add="'+i+'"','word')).join('')+'</div>'+(solutionPreview?solutionLabel():'')+'<div class="actions">'+(solutionPreview?retrySolution()+' '+solutionButton()+B(L('Nueva práctica independiente','New independent practice'),'data-repeat-sequence','micro'):B(L('Comprobar','Check'),'data-check'+(seq.length!==tokens.length||won?' disabled':''),'primary')+B(L('Deshacer','Undo'),'data-undo'+(!seq.length||won?' disabled':''))+(readyForHelp(sequenceKey())&&!won?solutionButton():''))+(sequenceTraversed()&&!won?B(L('Continuar','Continue'),'data-next-assistance data-next-sequence','primary'):'')+'</div>'+(!sequenceSolved()&&learned(sequenceKey())?helpState():'')+(!solutionPreview&&wrongCount(sequenceKey())?'<small class="assist-attempts">'+helpCounter(sequenceKey())+'</small>':'')+'<div aria-live="polite">'+(msg&&!solutionPreview?'<div class="explain '+(won?'':'warn')+'">'+msg+'</div>':'')+'</div>'}
 function previousPhrase(){if(sequenceScope==='mission'){const ids=missionPhrases[world];return ids[ids.indexOf(hat)-1]}return hat>0?hat-1:undefined}
-function words(){const f=phrases[hat], target=f[en()?0:1], source=f[en()?1:0], gram=f[en()?4:5];return '<section class="play">'+badge(L('Laboratorio de idiomas · nivel inicial','Language lab · beginner level'))+'<h2>'+L('Decilo en inglés','Say it in Spanish')+'</h2>'+sceneBanner(5)+'<p class="muted">'+L('Entendé la idea, armá la frase y después usala para hablar de un caso.','Understand the idea, build the sentence, then use it to explain a scenario.')+'</p><div class="panel"><div class="topline"><span class="tag">'+L('FRASE','PHRASE')+' '+(hat+1)+' / '+phrases.length+'</span>'+(won||solutionPreview?audio(target):'')+'</div><p class="text" lang="'+(en()?'es':'en')+'">'+safe(source)+'</p><p>'+L('Armá la versión en inglés.','Build the Spanish version.')+'</p>'+build(target.split(' '))+'<div class="toolbar">'+B(revealed?L('Ocultar guía','Hide guide'):L('Ver guía','Show guide'),'data-hint','micro')+'</div>'+(revealed||won?'<div class="explain">'+(won||solutionPreview?'<strong lang="'+(en()?'en':'es')+'">'+safe(target)+'</strong><p>'+L('Suena aprox.','Sounds roughly like')+': <b>'+f[en()?2:3]+'</b></p><p>'+L('Regla','Rule')+': '+gram+'</p><p>'+L('Probá otra','Try a variation')+': '+f[en()?6:7]+'</p>':'<p>'+L('Identificá el verbo primero y separá las palabras que indican tiempo o lugar.','Find the verb first and separate words that indicate time or place.')+'</p>')+'</div>':'')+'<div class="actions">'+(sequenceScope==='mission'?B(L('Volver al resultado','Back to mission result'),'data-mission-back','micro'):'')+B(L('Anterior','Previous'),'data-phrase="-1"'+(previousPhrase()===undefined?' disabled':''))+B(L('Siguiente frase','Next phrase'),'data-next-sequence'+(!sequenceTraversed()||solutionPreview?' disabled':''))+(won?B(L('Practicar otra vez','Practice again'),'data-repeat-sequence','micro'):'')+'</div></div><p class="muted">'+L('Las mayúsculas marcan el acento. La guía es aproximada: copiá el audio, no solo la escritura.','Uppercase marks the stressed syllable. This is an approximation: imitate the audio, not just the spelling.')+'</p></section>'}
-function flow(){const tokens=flows[hat].map(v=>v[side()]);return '<section class="play">'+badge(L('Juego de secuencia','Sequence game'))+'<h2>'+L('Armá el flujo','Build the workflow')+'</h2>'+sceneBanner(hat===0?2:3)+'<p class="muted">'+L('Ordená las acciones. Acertar requiere entender qué ocurre antes de confirmar un resultado.','Order the steps. To win, understand what must happen before confirming an outcome.')+'</p><div class="panel"><div class="actions">'+B(L('Turno por chat','Chat booking'),'data-flow="0"',hat===0?'primary':'secondary')+B(L('Corrección en producción','Production fix'),'data-flow="1"'+(hat===0&&!sequenceTraversed(0)?' disabled':''),hat===1?'primary':'secondary')+'</div>'+build(tokens)+(won?'<div class="actions">'+B(L('Continuar','Continue'),'data-next-sequence','primary')+B(L('Practicar otra vez','Practice again'),'data-repeat-sequence')+'</div>':'')+'</div></section>'}
+function words(){const f=phrases[hat], target=f[en()?0:1], source=f[en()?1:0], gram=f[en()?4:5];return '<section class="play">'+badge(L('Laboratorio de idiomas','Language lab'))+'<h2>'+L('Decilo en inglés','Say it in Spanish')+'</h2>'+sceneBanner(5)+'<p class="muted">'+L('Entendé la idea, armá la frase y después usala para hablar de un caso.','Understand the idea, build the sentence, then use it to explain a scenario.')+'</p><div class="panel"><div class="topline"><span class="tag">'+L('FRASE','PHRASE')+' '+(sequenceScope==='mission'?missionPhrases[world].indexOf(hat)+1:hat+1)+' / '+(sequenceScope==='mission'?missionPhrases[world].length:phrases.length)+'</span>'+(won||solutionPreview?audio(target):'')+'</div><p class="text" lang="'+(en()?'es':'en')+'">'+safe(source)+'</p><p>'+(activeGap()?L('Elegí la palabra que falta en inglés.','Choose the missing word in Spanish.'):L('Armá la versión en inglés.','Build the Spanish version.'))+'</p>'+build(target.split(' '))+'<div class="toolbar">'+B(revealed?L('Ocultar guía','Hide guide'):L('Ver guía','Show guide'),'data-hint','micro')+'</div>'+(revealed||won?'<div class="explain">'+(won||solutionPreview?'<strong lang="'+(en()?'en':'es')+'">'+safe(target)+'</strong><p>'+L('Suena aprox.','Sounds roughly like')+': <b>'+f[en()?2:3]+'</b></p><p>'+L('Regla','Rule')+': '+gram+'</p><p>'+L('Probá otra','Try a variation')+': '+f[en()?6:7]+'</p>':'<p>'+L('Identificá el verbo primero y separá las palabras que indican tiempo o lugar.','Find the verb first and separate words that indicate time or place.')+'</p>')+'</div>':'')+'<div class="actions">'+(sequenceScope==='mission'?B(L('Volver al resultado','Back to mission result'),'data-mission-back','micro'):'')+B(L('Anterior','Previous'),'data-phrase="-1"'+(previousPhrase()===undefined?' disabled':''))+B(L('Siguiente frase','Next phrase'),'data-next-sequence'+(!sequenceTraversed()||solutionPreview?' disabled':''))+(won?B(L('Practicar otra vez','Practice again'),'data-repeat-sequence','micro'):'')+'</div></div><p class="muted">'+L('Las mayúsculas marcan el acento. La guía es aproximada: copiá el audio, no solo la escritura.','Uppercase marks the stressed syllable. This is an approximation: imitate the audio, not just the spelling.')+'</p></section>'}
+function flow(){
+ const tokens=flows[hat].map(v=>v[side()]), title=hat===0?L('Turno por chat','Chat booking'):hat===1?L('Corrección en producción','Production fix'):flowsMore[hat-originalFlowCount].title[side()];
+ return '<section class="play">'+badge(L('Operación','Operations')+' · '+(hat+1)+' / '+flows.length)+'<h2>'+safe(title)+'</h2>'+sceneBanner(hat===0?2:3)+
+ '<p class="muted">'+L('Ordená las acciones según qué debe pasar primero. Si usás teclado, podés tocar las piezas en orden.','Sort the steps by what has to happen first. On a keyboard, you can select the pieces in order.')+'</p><div class="panel">'+build(tokens)+
+ '<div class="actions">'+(hat>0?B(L('Anterior','Previous'),'data-flow="'+(hat-1)+'"','micro'):'')+
+ (won?B(L('Continuar','Continue'),'data-next-sequence','primary')+B(L('Practicar otra vez','Practice again'),'data-repeat-sequence'):'')+'</div></div></section>';
+}
 function dict(){return '<section>'+badge(L('Diccionario del laboratorio','Lab dictionary'))+'<h2>'+L('Glosario con audio','Glossary with audio')+'</h2><p class="muted">'+L('Buscá en los dos idiomas. Tocá una palabra para ver significado, ejemplo y pronunciación.','Search in either language. Tap a term for its meaning, example, and pronunciation.')+'</p><label class="toolbar"><input class="search" id="search" aria-label="'+L('Buscar término','Find a term')+'" placeholder="'+L('Ej.: today, webhook, respaldo','E.g. hoy, webhook, backup')+'"></label><div class="gloss" id="results"></div></section>'}
 const normal=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function dictList(){const str=normal(filter.trim());const out=glossary.map((g,i)=>[g,i]).filter(([g])=>g.some(x=>normal(x).includes(str)));$('#results').innerHTML=out.map(([g,i])=>B('<div><strong>'+safe(g[en()?0:1])+'</strong><small>'+safe(g[en()?1:0])+'</small></div>','data-term="'+i+'"')).join('')||'<p>'+L('No hay coincidencias. Probá un término más corto.','No matches. Try a shorter term.')+'</p>'}
@@ -371,7 +401,7 @@ function openMissionPhrase(i){
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id==='switch'){solutionPreview=false;if('speechSynthesis' in window)speechSynthesis.cancel();s.lang=en()?'es':'en';persist();if(page==='words'||page==='flow')openSequence(hat);if(term.open)term.close();render();b.focus();return}if('close'in d){if(term.close)term.close();else term.removeAttribute('open');closeSolution();return}
 if('showSolution'in d){showSolution();return}
 if('retrySolution'in d){solutionPreview=false;render();const focus={quiz:'[data-choose]',practical:'[data-lab-choice]',words:'[data-undo]',flow:'[data-undo]'};$(focus[page])?.focus({preventScroll:true});return}
-if(solutionPreview&&['check','choose','testLab','clearLab','add','drop','undo'].some(key=>key in d))return;
+if(solutionPreview&&['check','choose','testLab','clearLab','add','drop','undo','gapPick'].some(key=>key in d))return;
 if('dossierClose'in d){closePlaceDossier();return}
 if('dossierStep'in d){const x=Number(d.dossierStep);moveDossier(dossierPhoto+x,'[data-dossier-step="'+x+'"]');return}
 if('dossierPhoto'in d){const n=Number(d.dossierPhoto);if(Number.isInteger(n))moveDossier(n,'[data-dossier-photo="'+n+'"]');return}
@@ -403,12 +433,69 @@ if('phrase'in d){const n=previousPhrase();if(n===undefined)return;openSequence(n
 if('flow'in d){const n=Number(d.flow);if(n===1&&hat===0&&!sequenceTraversed(0))return;openSequence(n,{practice:sequenceTraversed(n)});render();root.focus({preventScroll:true});return}
 if('scenario'in d){scenario=(scenario+1)%interview.length;render(true);return}
 if('hint'in d){revealed=!revealed;render();$('[data-hint]')?.focus({preventScroll:true});return}
+if('gapPick'in d){const n=Number(d.gapPick);if(!activeGap()||won||!Number.isInteger(n)||n<0||n>2)return;gapPick=n;msg='';render();$('[data-gap-pick="'+n+'"]')?.focus({preventScroll:true});return}
+if(blockDraggedClick(d,ev))return;
 if('add'in d){seq.push(+d.add);msg='';render();($( '.bank button')||$('[data-check]'))?.focus({preventScroll:true});return}
 if('drop'in d){seq=seq.filter(i=>i!==+d.drop);msg='';render();$('[data-add="'+d.drop+'"]')?.focus({preventScroll:true});return}
 if('undo'in d){const i=seq.pop();msg='';render();$('[data-add="'+i+'"]')?.focus({preventScroll:true});return}
-if('check'in d){if((page!=='flow'&&page!=='words')||won)return;const key=keyP();const tokens=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');if(seq.length!==tokens.length||new Set(seq).size!==tokens.length||seq.some(i=>!Number.isInteger(i)||i<0||i>=tokens.length))return;won=seq.map(i=>tokens[i]).join(' ')===tokens.join(' ');if(!won){recordWrong(sequenceKey());misses=wrongCount(sequenceKey())}
-if(won){const db=page==='flow'?s.flow:s.phrased,k=page==='flow'?'flow-'+hat:key;if(!db[k]&&mayEarn(sequenceKey())){db[k]=1;activity();clockToast(page==='flow'?'+25 XP':'+15 XP')}if(page==='words'&&(mayEarn(sequenceKey())||db[k]))mark('p:'+key,true);msg=page==='flow'?(hat===0?L('¡Flujo correcto! Solo confirmás cuando la agenda guardó el turno.','Correct! Confirm only after the appointment was saved.'):L('¡Flujo correcto! La corrección se prueba antes de publicarla.','Correct! Verify the fix before releasing it.')):L('¡Bien! Escuchá la frase y repetila cambiando una parte.','Nice! Listen and repeat with one detail changed.')}
-else{if(page==='words')mark('p:'+key,false);msg=page==='flow'?L('Revisá el orden. ¿Qué se debe verificar antes de ejecutar o confirmar?','Check the order. What must be verified before acting or confirming?'):L('Revisá el orden y volvé a intentarlo.','Check the order and try again.')}persist();render();(won?($('[data-phrase="1"]:not(:disabled)')||$('[data-flow="'+(1-hat)+'"]')):$('[data-undo]'))?.focus({preventScroll:true})}});
+if('check'in d){if((page!=='flow'&&page!=='words')||won)return;const key=keyP();const tokens=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');const gap=activeGap();if(gap?gapPick===null:seq.length!==tokens.length||new Set(seq).size!==tokens.length||seq.some(i=>!Number.isInteger(i)||i<0||i>=tokens.length))return;won=gap?gapPick===0:seq.map(i=>tokens[i]).join(' ')===tokens.join(' ');if(!won){recordWrong(sequenceKey());misses=wrongCount(sequenceKey())}
+if(won){const db=page==='flow'?s.flow:s.phrased,k=page==='flow'?'flow-'+hat:key;if(!db[k]&&mayEarn(sequenceKey())){db[k]=1;activity();clockToast(page==='flow'?'+25 XP':'+15 XP')}if(page==='words'&&(mayEarn(sequenceKey())||db[k]))mark('p:'+key,true);msg=page==='flow'?(hat===0?L('¡Flujo correcto! Solo confirmás cuando la agenda guardó el turno.','Correct! Confirm only after the appointment was saved.'):(hat===1?L('¡Flujo correcto! La corrección se prueba antes de publicarla.','Correct! Verify the fix before releasing it.'):L('¡Flujo correcto!','Workflow in the correct order.')+' '+safe(flowsMore[hat-originalFlowCount].reasons[0][side()]))):L('¡Bien! Escuchá la frase y repetila cambiando una parte.','Nice! Listen and repeat with one detail changed.')}
+else{if(page==='words')mark('p:'+key,false);msg=page==='flow'?L('Revisá el orden. ¿Qué se debe verificar antes de ejecutar o confirmar?','Check the order. What must be verified before acting or confirming?'):(gap?L('Esa palabra no encaja. Probá otra.','That word does not fit. Try another.'):L('Revisá el orden y volvé a intentarlo.','Check the order and try again.'))}persist();render();(won?$('[data-next-sequence]:not(:disabled)'):($('[data-gap-pick="'+gapPick+'"]')||$('[data-undo]')))?.focus({preventScroll:true})}});
+let puzzlePointer=null,mutePuzzleTap=0;
+const blockDraggedClick=(d,e)=>e.detail>0&&Date.now()<mutePuzzleTap&&('add'in d||'drop'in d);
+function nextPieceOrder(order,id,receiver,before){
+ if(receiver==='bank')return order.filter(n=>n!==id);
+ if(receiver!=='board'||id===before)return order;
+ const next=order.filter(n=>n!==id),pos=next.indexOf(before);
+ next.splice(pos<0?next.length:pos,0,id);return next;
+}
+function clearPuzzlePointer(){
+ const drag=puzzlePointer;puzzlePointer=null;
+ drag?.ghost?.remove();
+ drag?.piece?.classList.remove('is-dragging');
+ for(const el of document.querySelectorAll?.('.puzzle-drop-target')??[])el.classList.remove('puzzle-drop-target');
+ return drag;
+}
+document.addEventListener('pointerdown',e=>{
+ if(!['words','flow'].includes(page)||solutionPreview||won||e.isPrimary===false||e.button!==0)return;
+ const piece=e.target.closest?.('.bank [data-add],.puzzle-board [data-drop]');
+ if(!piece||piece.disabled)return;
+ puzzlePointer={pointer:e.pointerId,piece,id:Number(piece.dataset.add??piece.dataset.drop),key:sequenceKey(),x:e.clientX,y:e.clientY};
+},{passive:true});
+function puzzleDrop(x,y){
+ const el=document.elementFromPoint?.(x,y),board=el?.closest('.puzzle-board'),bank=el?.closest('.bank'),chip=board?el.closest('[data-drop]'):null;
+ const rect=chip?.getBoundingClientRect();
+ const later=rect&&(page==='flow'?y>rect.top+rect.height/2:x>rect.left+rect.width/2);
+ const before=Number(chip?.dataset.drop);
+ const index=seq.indexOf(before);
+ return {el:board??bank,target:board?'board':bank?'bank':'',before:later&&index>=0?seq[index+1]:before};
+}
+document.addEventListener('pointermove',e=>{
+ const drag=puzzlePointer;if(!drag||drag.pointer!==e.pointerId)return;
+ if(!drag.ghost){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
+  const ghost=document.createElement('div');
+  ghost.className='puzzle-drag-ghost';ghost.setAttribute('aria-hidden','true');ghost.textContent=drag.piece.textContent;
+  document.body.append(ghost);drag.ghost=ghost;drag.piece.classList.add('is-dragging');
+  try{drag.piece.setPointerCapture(e.pointerId)}catch{}
+ }
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+ const dest=puzzleDrop(e.clientX,e.clientY);
+ if(dest.el!==drag.over){drag.over?.classList.remove('puzzle-drop-target');drag.over=dest.el;drag.over?.classList.add('puzzle-drop-target')}
+},{passive:true});
+document.addEventListener('pointercancel',e=>{if(puzzlePointer?.pointer===e.pointerId)clearPuzzlePointer()},{passive:true});
+document.addEventListener('pointerup',e=>{
+ if(puzzlePointer?.pointer!==e.pointerId)return;
+ const drag=clearPuzzlePointer();
+ if(!drag.ghost)return;
+ mutePuzzleTap=Date.now()+300;
+ if(solutionPreview||won||!['words','flow'].includes(page)||drag.key!==sequenceKey())return;
+ const dest=puzzleDrop(e.clientX,e.clientY);
+ if(!dest.target)return;
+ const next=nextPieceOrder(seq,drag.id,dest.target,dest.before);
+ if(next.join()===seq.join())return;
+ seq=next;msg='';render();$('[data-'+(dest.target==='board'?'drop':'add')+'="'+drag.id+'"]')?.focus({preventScroll:true});
+},{passive:true});
 document.addEventListener('pointerdown',e=>{
  if(page==='home'&&missionSelector&&e.isPrimary!==false&&e.target.closest?.('[data-mission-track]')&&(e.pointerType!=='mouse'||e.button===0))missionPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
 },{passive:true});
@@ -439,7 +526,8 @@ function restore(){
   if(Array.isArray(r.pool)&&r.pool.length===len&&r.pool.every(valid)&&new Set(r.pool).size===len)pool=r.pool;
   if(Array.isArray(r.seq)&&r.seq.every(valid)&&new Set(r.seq).size===r.seq.length)seq=r.seq;
   revealed=r.revealed===true;const t=page==='flow'?flows[hat].map(v=>v[side()]):phrases[hat][en()?0:1].split(' ');
-  won=r.won===true&&seq.map(i=>t[i]).join(' ')===t.join(' ');if(!coaching().wrong[sequenceKey()]&&clamp(r.misses,0,999)>0)coaching().wrong[sequenceKey()]=r.misses;misses=wrongCount(sequenceKey());
+  const gap=activeGap();gapPick=gap&&[0,1,2].includes(r.gapPick)?r.gapPick:null;
+  won=r.won===true&&(gap?(gapPick===0||sequenceSolved()):seq.map(i=>t[i]).join(' ')===t.join(' '));if(!coaching().wrong[sequenceKey()]&&clamp(r.misses,0,999)>0)coaching().wrong[sequenceKey()]=r.misses;misses=wrongCount(sequenceKey());
   if(!won&&learned(sequenceKey())&&r.independentPractice!==sequenceKey())solutionPreview=true;
   msg=won?L('¡Desafío resuelto!','Challenge solved!'):'';
  }
